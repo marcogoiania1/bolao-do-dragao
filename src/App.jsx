@@ -466,8 +466,12 @@ export default function PalpitaoApp() {
   const [zoomDesempenho, setZoomDesempenho] = useState(1);
   const [resFinal, setResFinal] = useState({ linhas: [], series: [], jogos: 0 });
   const [loadingResFinal, setLoadingResFinal] = useState(false);
-  const [pdfOpcoes, setPdfOpcoes] = useState({ classificacao: true, jogos: true, palpites: true });
+  const [pdfOpcoesEstado, setPdfOpcoes] = useState({ classificacao: true, jogos: true, palpites: true });
   const [pdfOcupado, setPdfOcupado] = useState(false);
+  const [pdfIndId, setPdfIndId] = useState("");
+  const [pdfIndOcupado, setPdfIndOcupado] = useState(false);
+  const [pdfIndErro, setPdfIndErro] = useState("");
+  const [pdfIndMsg, setPdfIndMsg] = useState("");
   const [pdfMsg, setPdfMsg] = useState("");
   const [pdfErro, setPdfErro] = useState("");
   const [abaAprovar, setAbaAprovar] = useState("participantes"); // "participantes" | "solicitacoes"
@@ -764,6 +768,11 @@ export default function PalpitaoApp() {
     setRodadaTodos([]);
   }
 
+  function encerradoParaEdicao(payload) {
+    const c = competicoesRef.current.find((x) => x.id === compAtivaRef.current);
+    return !!(c && c.finalizada && payload && payload.id !== idDoDono(bancoRef.current));
+  }
+
   async function apiCadastrarJogo(tok, { rodada, fase, nomeRodada, mandante, visitante, mandanteClubeId, visitanteClubeId, data, hora }) {
     await delay(450);
     const payload = lerToken(tok);
@@ -841,6 +850,7 @@ export default function PalpitaoApp() {
   async function apiLiberarRodada(tok, jogoId, liberar) {
     await delay(400);
     const payload = lerToken(tok);
+    if (payload && encerradoParaEdicao(payload)) return { status: 409, body: { erro: "BOLÃO ENCERRADO — esta competição agora é somente para visualização e geração de PDF." } };
     if (!payload || !payload.isAdmin) {
       const body = { erro: "Só o Administrador pode liberar os palpites." };
       registrarLog("PUT", `/jogos/${jogoId}/liberar`, 403, body);
@@ -868,6 +878,7 @@ export default function PalpitaoApp() {
   async function apiSalvarResultado(tok, jogoId, resultadoMandante, resultadoVisitante) {
     await delay(400);
     const payload = lerToken(tok);
+    if (payload && encerradoParaEdicao(payload)) return { status: 409, body: { erro: "BOLÃO ENCERRADO — esta competição agora é somente para visualização e geração de PDF." } };
     if (!payload || !payload.isAdmin) {
       const body = { erro: "Só o Administrador pode registrar o resultado final." };
       registrarLog("PUT", `/jogos/${jogoId}/resultado`, 403, body);
@@ -912,6 +923,7 @@ export default function PalpitaoApp() {
   async function apiEditarJogo(tok, id, { nome, data, hora, mandanteClubeId, visitanteClubeId, mandante, visitante }) {
     await delay(350);
     const payload = lerToken(tok);
+    if (payload && encerradoParaEdicao(payload)) return { status: 409, body: { erro: "BOLÃO ENCERRADO — esta competição agora é somente para visualização e geração de PDF." } };
     if (!payload || !payload.isAdmin) return { status: 403, body: { erro: "Só o Administrador ou a Comissão pode alterar jogos." } };
     if (!data || !hora || !mandante || !visitante) return { status: 400, body: { erro: "Preencha data, hora e os dois times." } };
     if (mandanteClubeId && mandanteClubeId === visitanteClubeId) return { status: 400, body: { erro: "Mandante e visitante não podem ser o mesmo time." } };
@@ -934,6 +946,7 @@ export default function PalpitaoApp() {
   async function apiExcluirJogo(tok, id) {
     await delay(300);
     const payload = lerToken(tok);
+    if (payload && encerradoParaEdicao(payload)) return { status: 409, body: { erro: "BOLÃO ENCERRADO — esta competição agora é somente para visualização e geração de PDF." } };
     if (!payload || !payload.isAdmin) {
       const body = { erro: "Só o Administrador pode remover jogos." };
       registrarLog("DELETE", `/jogos/${id}`, 403, body);
@@ -955,6 +968,7 @@ export default function PalpitaoApp() {
   async function apiCadastrarClube(tok, { nome, escudo_url }) {
     await delay(350);
     const payload = lerToken(tok);
+    if (payload && encerradoParaEdicao(payload)) return { status: 409, body: { erro: "BOLÃO ENCERRADO — esta competição agora é somente para visualização e geração de PDF." } };
     if (!payload || !payload.isAdmin) {
       const body = { erro: "Só o Administrador pode cadastrar times." };
       registrarLog("POST", "/clubes", 403, body);
@@ -995,6 +1009,7 @@ export default function PalpitaoApp() {
   async function apiExcluirClube(tok, id) {
     await delay(300);
     const payload = lerToken(tok);
+    if (payload && encerradoParaEdicao(payload)) return { status: 409, body: { erro: "BOLÃO ENCERRADO — esta competição agora é somente para visualização e geração de PDF." } };
     if (!payload || !payload.isAdmin) {
       const body = { erro: "Só o Administrador pode remover times." };
       registrarLog("DELETE", `/clubes/${id}`, 403, body);
@@ -1033,8 +1048,8 @@ export default function PalpitaoApp() {
     }
     {
       const compAtual = competicoesRef.current.find((c) => c.id === compAtivaRef.current);
-      if (!payload.isAdmin && compAtual?.finalizada) {
-        const body = { erro: "A competição foi finalizada — palpites encerrados." };
+      if (compAtual?.finalizada && payload.id !== idDoDono(bancoRef.current)) {
+        const body = { erro: "BOLÃO ENCERRADO — palpites encerrados." };
         registrarLog("POST", "/palpites", 403, body);
         return { status: 403, body };
       }
@@ -1089,6 +1104,7 @@ export default function PalpitaoApp() {
   async function apiLimparPalpite(tok, { jogoId, participanteIdAlvo }) {
     await delay(300);
     const payload = lerToken(tok);
+    if (payload && encerradoParaEdicao(payload)) return { status: 409, body: { erro: "BOLÃO ENCERRADO — esta competição agora é somente para visualização e geração de PDF." } };
     if (!payload || !payload.isAdmin) {
       return { status: 403, body: { erro: "Só o Administrador pode apagar um palpite." } };
     }
@@ -1374,6 +1390,7 @@ export default function PalpitaoApp() {
   async function apiExcluirParticipanteDaCompeticao(tok, participanteId) {
     await delay(400);
     const payload = lerToken(tok);
+    if (payload && encerradoParaEdicao(payload)) return { status: 409, body: { erro: "BOLÃO ENCERRADO — esta competição agora é somente para visualização e geração de PDF." } };
     if (!payload || !payload.isAdmin) {
       return { status: 403, body: { erro: "Só o Administrador ou Membro da Comissão pode excluir participantes." } };
     }
@@ -1542,6 +1559,7 @@ export default function PalpitaoApp() {
   async function apiAprovarParticipante(tok, participanteId) {
     await delay(300);
     const payload = lerToken(tok);
+    if (payload && encerradoParaEdicao(payload)) return { status: 409, body: { erro: "BOLÃO ENCERRADO — esta competição agora é somente para visualização e geração de PDF." } };
     if (!payload || !payload.isAdmin) {
       const body = { erro: "Só o Administrador pode aprovar participantes." };
       registrarLog("PUT", `/participantes/${participanteId}/aprovar`, 403, body);
@@ -1558,6 +1576,7 @@ export default function PalpitaoApp() {
   async function apiRemoverMembro(tok, participanteId) {
     await delay(300);
     const payload = lerToken(tok);
+    if (payload && encerradoParaEdicao(payload)) return { status: 409, body: { erro: "BOLÃO ENCERRADO — esta competição agora é somente para visualização e geração de PDF." } };
     if (!payload || !payload.isAdmin) {
       const body = { erro: "Só o Administrador pode remover participantes de uma competição." };
       return { status: 403, body };
@@ -2329,9 +2348,208 @@ export default function PalpitaoApp() {
   const pdfTxt = (t) => String(t ?? "").replace(/[^\u0000-\u00FF\u2013\u2014\u2018\u2019\u201C\u201D\u2022]/g, "");
   const pdfData = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d || "") ? d.split("-").reverse().join("/") : (d || ""));
 
-  async function gerarPdfCompeticao() {
-    if (!ehDono) { setPdfErro("Só o Administrador pode gerar o PDF."); return; }
+
+  // ---------- PDF INDIVIDUAL (ficha + análise de desempenho de um participante) ----------
+  async function gerarPdfIndividual(partId) {
+    setPdfIndErro(""); setPdfIndMsg("");
+    if (!partId) { setPdfIndErro("Escolha um participante."); return; }
+    setPdfIndOcupado(true);
+    try {
+      await carregarScriptExterno("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+      await carregarScriptExterno("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js");
+      const { jsPDF } = window.jspdf;
+      const [pontRes, visRes, hallRes, jogosLidos, palpitesLidos, partsLidos] = await Promise.all([
+        apiListarPontuacao(token), apiListarVisualizacaoPalpites(token), apiListarHallDaFama(token),
+        carregarJogos(), carregarPalpites(), carregarParticipantesDaCompeticao(),
+      ]);
+      const classif = pontRes.status === 200 ? pontRes.body.classificacao : [];
+      const jogosContab = pontRes.status === 200 ? pontRes.body.jogosContabilizados : 0;
+      const rodadas = visRes.status === 200 ? visRes.body.rodadas : [];
+      const hall = hallRes.status === 200 ? hallRes.body.porRodada : [];
+      const listaJogos = [...(jogosLidos ?? jogosRef.current)].sort((a, b) => a.rodada - b.rodada);
+      const todosPalpites = palpitesLidos ?? palpitesRef.current;
+      const partes = partsLidos ?? filtrarPorCompeticao(bancoRef.current);
+      const pessoa = partes.find((x) => x.id === partId) || users.find((x) => x.id === partId);
+      if (!pessoa) throw new Error("Participante não encontrado nesta competição.");
+      const n = classif.length;
+      const idxMeu = classif.findIndex((l) => l.id === partId);
+      const meu = idxMeu >= 0 ? classif[idxMeu] : { pontos: 0, cravadas: 0, quatro: 0, tres: 0, um: 0, zero: 0, wo: 0 };
+      const rotulo = (j) => pdfTxt(j.fase ? j.fase : `Rodada ${String(j.rodada).padStart(2, "0")}${j.nomeRodada ? " - " + j.nomeRodada : ""}`);
+      const pct = (a, b) => (b > 0 ? `${((a / b) * 100).toFixed(0)}%` : "-");
+
+      // palpites do participante (palpites IN-BOX de jogos que ainda não começaram ficam de fora)
+      const jogoPorId = new Map(listaJogos.map((j) => [j.id, j]));
+      const meusPalpites = todosPalpites.filter((q) => q.participanteId === partId && jogoPorId.has(q.jogoId)
+        && !(q.inbox && !jogoJaComecou(jogoPorId.get(q.jogoId))));
+      const totalJogos = listaJogos.length;
+
+      // tendência: vitória do mandante / empate / vitória do visitante
+      let tM = 0, tE = 0, tV = 0, gols = 0;
+      const freq = {};
+      const porTime = {};
+      const regTime = (nome, res) => { if (!porTime[nome]) porTime[nome] = { jogos: 0, vit: 0, emp: 0, der: 0 }; porTime[nome].jogos++; porTime[nome][res]++; };
+      meusPalpites.forEach((q) => {
+        const j = jogoPorId.get(q.jogoId);
+        const m = q.placarMandante, v = q.placarVisitante;
+        gols += m + v;
+        freq[`${m} x ${v}`] = (freq[`${m} x ${v}`] || 0) + 1;
+        if (m > v) { tM++; regTime(j.mandante, "vit"); regTime(j.visitante, "der"); }
+        else if (m < v) { tV++; regTime(j.mandante, "der"); regTime(j.visitante, "vit"); }
+        else { tE++; regTime(j.mandante, "emp"); regTime(j.visitante, "emp"); }
+      });
+      const np = meusPalpites.length;
+
+      // posição acumulada após cada jogo com resultado (liderança e últimos 4)
+      let vezesLider = 0, vezesUlt4 = 0, melhorPos = null, piorPos = null;
+      const trajeto = rodadas.map((r) => {
+        const eu = r.linhas.find((l) => l.participanteId === partId);
+        const acum = eu ? eu.acumulado : 0;
+        const pos = 1 + r.linhas.filter((l) => l.acumulado > acum).length;
+        const tot = r.linhas.length;
+        if (pos === 1) vezesLider++;
+        if (tot >= 8 && pos > tot - 4) vezesUlt4++;
+        melhorPos = melhorPos === null ? pos : Math.min(melhorPos, pos);
+        piorPos = piorPos === null ? pos : Math.max(piorPos, pos);
+        return { r, eu, pos, acum };
+      });
+
+      // Hall da Fama (Top 4 de cada rodada)
+      let hallVezes = 0, hallPrimeiro = 0;
+      hall.forEach((h) => {
+        const i = h.top4.findIndex((x) => x.id === partId);
+        if (i >= 0) { hallVezes++; if (i === 0) hallPrimeiro++; }
+      });
+
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const largura = doc.internal.pageSize.getWidth();
+      const altura = doc.internal.pageSize.getHeight();
+      const agora = new Date();
+      const dataTxt = `${String(agora.getDate()).padStart(2, "0")}/${String(agora.getMonth() + 1).padStart(2, "0")}/${agora.getFullYear()} ${String(agora.getHours()).padStart(2, "0")}:${String(agora.getMinutes()).padStart(2, "0")}`;
+      try { doc.addImage(ESCUDO_ATLETICO, "PNG", 14, 10, 17, 23); } catch { /* segue */ }
+      if (compAtiva && compAtiva.logo) { try { doc.addImage(compAtiva.logo, "PNG", largura - 34, 10, 20, 20); } catch { /* ignora */ } }
+      doc.setFont("helvetica", "bold"); doc.setFontSize(17); doc.setTextColor(150, 15, 20);
+      doc.text(pdfTxt(compNome).toUpperCase(), 36, 19);
+      doc.setFontSize(10); doc.setTextColor(60, 60, 60); doc.setFont("helvetica", "normal");
+      doc.text("BOLÃO DO DRAGÃO - FICHA INDIVIDUAL", 36, 25);
+      doc.text(`Gerado em ${dataTxt}`, 36, 30);
+
+      let y = 42;
+      if (pessoa.foto_url) { try { doc.addImage(pessoa.foto_url, "JPEG", 14, y - 4, 18, 18); } catch { /* sem foto */ } }
+      doc.setFont("helvetica", "bold"); doc.setFontSize(16); doc.setTextColor(0, 0, 0);
+      doc.text(pdfTxt(pessoa.nome), pessoa.foto_url ? 36 : 14, y + 5);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(60, 60, 60);
+      const posTxt = idxMeu >= 0 ? `${idxMeu + 1}º de ${n} na classificação` : "fora da classificação";
+      doc.text(`${posTxt} · ${meu.pontos} ponto(s) · ${jogosContab} jogo(s) contabilizado(s)${compFinalizada ? " · competição finalizada" : ""}`, pessoa.foto_url ? 36 : 14, y + 11);
+      y += 22;
+
+      const titulo = (t) => {
+        if (y > altura - 50) { doc.addPage(); y = 18; }
+        doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(150, 15, 20);
+        doc.text(t, 14, y); y += 2;
+      };
+      const tabela = (head, body, opts = {}) => {
+        doc.autoTable({ startY: y + 1, head: [head], body, styles: { fontSize: 9, cellPadding: 1.500 }, headStyles: { fillColor: [150, 15, 20] }, ...opts });
+        y = doc.lastAutoTable.finalY + 9;
+      };
+
+      // 1) resumo de pontuação
+      titulo("1. RESUMO DA PONTUAÇÃO");
+      tabela(["Pontos", "Cravadas (6)", "X4", "X3", "X1", "X0", "W.O.", "Aproveitamento"],
+        [[meu.pontos, meu.cravadas, meu.quatro, meu.tres, meu.um, meu.zero, meu.wo, pct(meu.pontos, jogosContab * 6)]],
+        { columnStyles: Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [i, { halign: "center" }])) });
+
+      // 2) comparação com os demais
+      titulo("2. COMPARAÇÃO COM OS DEMAIS PARTICIPANTES");
+      const metricas = [
+        ["Pontos", (l) => l.pontos, true],
+        ["Cravadas", (l) => l.cravadas, true],
+        ["Acertos de vencedor/empate (X3+X4+Cravadas)", (l) => l.cravadas + l.quatro + l.tres, true],
+        ["Jogos sem palpite (W.O.)", (l) => l.wo, false],
+      ];
+      const linhasCmp = metricas.map(([nome, f, maiorMelhor]) => {
+        const vals = classif.map(f);
+        const meuV = f(meu);
+        const media = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+        const melhores = vals.filter((v) => (maiorMelhor ? v > meuV : v < meuV)).length;
+        const lider = vals.length ? (maiorMelhor ? Math.max(...vals) : Math.min(...vals)) : 0;
+        return [nome, meuV, media.toFixed(1).replace(".", ","), lider, `${melhores + 1}º de ${n}`];
+      });
+      tabela(["Indicador", "Ele(a)", "Média do grupo", maiorMelhorTxt(), "Posição no indicador"], linhasCmp,
+        { columnStyles: { 1: { halign: "center", fontStyle: "bold" }, 2: { halign: "center" }, 3: { halign: "center" }, 4: { halign: "center" } } });
+
+      // 3) destaques de campanha
+      titulo("3. DESTAQUES NA COMPETIÇÃO");
+      tabela(["Destaque", "Vezes"], [
+        ["Esteve no Hall da Fama (Top 4 de uma rodada)", hallVezes],
+        ["1º lugar da rodada (Hall da Fama)", hallPrimeiro],
+        ["1º lugar na classificação geral (após cada jogo; empates contam)", vezesLider],
+        ["Entre os 4 últimos da classificação geral (após cada jogo)", vezesUlt4],
+        ["Melhor posição acumulada", melhorPos === null ? "-" : `${melhorPos}º`],
+        ["Pior posição acumulada", piorPos === null ? "-" : `${piorPos}º`],
+        ["Cravadas (placar exato)", meu.cravadas],
+      ], { columnStyles: { 1: { halign: "center", fontStyle: "bold", cellWidth: 25 } } });
+
+      // 4) participação e tendência
+      titulo("4. PARTICIPAÇÃO E TENDÊNCIA DE PALPITES");
+      tabela(["Item", "Quantidade"], [
+        ["Palpites postados (de " + totalJogos + " jogos cadastrados)", `${np} (${pct(np, totalJogos)})`],
+        ["Palpites de vitória do MANDANTE", `${tM} (${pct(tM, np)})`],
+        ["Palpites de EMPATE", `${tE} (${pct(tE, np)})`],
+        ["Palpites de vitória do VISITANTE", `${tV} (${pct(tV, np)})`],
+        ["Média de gols por palpite", np ? (gols / np).toFixed(1).replace(".", ",") : "-"],
+      ], { columnStyles: { 1: { halign: "center", fontStyle: "bold", cellWidth: 40 } } });
+
+      // 5) placares mais postados
+      titulo("5. PLACARES MAIS POSTADOS");
+      const freqLista = Object.entries(freq).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 12);
+      tabela(["Placar (mandante x visitante)", "Vezes", "% dos palpites"],
+        freqLista.length ? freqLista.map(([k, v]) => [k, v, pct(v, np)]) : [["Nenhum palpite postado", "-", "-"]],
+        { columnStyles: { 1: { halign: "center" }, 2: { halign: "center" } } });
+
+      // 6) por time
+      titulo("6. PALPITES POR TIME (vitória, empate ou derrota apostada)");
+      const timesLista = Object.entries(porTime).sort((a, b) => b[1].jogos - a[1].jogos || a[0].localeCompare(b[0], "pt-BR"));
+      tabela(["Time", "Jogos palpitados", "Apostou VITÓRIA", "Apostou EMPATE", "Apostou DERROTA"],
+        timesLista.length ? timesLista.map(([t, v]) => [pdfTxt(t), v.jogos, v.vit, v.emp, v.der]) : [["-", "-", "-", "-", "-"]],
+        { columnStyles: { 1: { halign: "center" }, 2: { halign: "center" }, 3: { halign: "center" }, 4: { halign: "center" } } });
+
+      // 7) jogo a jogo
+      titulo("7. JOGO A JOGO");
+      tabela(["Jogo", "Resultado", "Palpite", "Pts", "Acum.", "Pos."],
+        trajeto.length ? trajeto.map((t) => [
+          `${rotulo(jogoPorId.get(t.r.id) || t.r)}: ${pdfTxt(t.r.mandante)} x ${pdfTxt(t.r.visitante)}`,
+          `${t.r.resultadoMandante} x ${t.r.resultadoVisitante}`,
+          t.eu ? (t.eu.isWO ? "W.O." : `${t.eu.placarMandante} x ${t.eu.placarVisitante}`) : "-",
+          t.eu ? t.eu.pontos : 0, t.acum, `${t.pos}º`,
+        ]) : [["Ainda não há jogos com resultado", "-", "-", "-", "-", "-"]],
+        { styles: { fontSize: 8.500, cellPadding: 1.300 }, columnStyles: { 1: { halign: "center" }, 2: { halign: "center" }, 3: { halign: "center", fontStyle: "bold" }, 4: { halign: "center" }, 5: { halign: "center" } } });
+
+      const total = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= total; i++) {
+        doc.setPage(i); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(120, 120, 120);
+        doc.text(`${pdfTxt(compNome)} - ${pdfTxt(pessoa.nome)} - Bolão do Dragão`, 14, altura - 7);
+        doc.text(`Página ${i} de ${total}`, largura - 14, altura - 7, { align: "right" });
+      }
+      const slug = (t) => pdfTxt(t).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_|_$/g, "");
+      doc.save(`Ficha_${slug(pessoa.nome) || "participante"}_${slug(compNome) || "competicao"}.pdf`);
+      setPdfIndMsg("PDF individual gerado! Procure o arquivo na pasta de downloads.");
+    } catch (err) {
+      setPdfIndErro(err.message || "Erro ao gerar o PDF individual.");
+    } finally {
+      setPdfIndOcupado(false);
+    }
+  }
+  const maiorMelhorTxt = () => "Melhor do grupo";
+
+  async function gerarPdfBolao() {
+    if (!compFinalizada) return; // competição ativa: o botão não faz nada
+    await gerarPdfCompeticao({ classificacao: true, jogos: true, palpites: true }, true);
+  }
+
+  async function gerarPdfCompeticao(opcoesForcadas, liberadoEncerrado) {
+    if (!ehDono && !compFinalizada) { setPdfErro("Só o Administrador pode gerar o PDF."); return; }
     setPdfErro(""); setPdfMsg("");
+    const pdfOpcoes = opcoesForcadas || pdfOpcoesEstado;
     if (!pdfOpcoes.classificacao && !pdfOpcoes.jogos && !pdfOpcoes.palpites) { setPdfErro("Marque pelo menos uma seção."); return; }
     setPdfOcupado(true);
     try {
@@ -3448,6 +3666,8 @@ export default function PalpitaoApp() {
         .inbox-opcao { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 10px 12px; border-radius: 10px; border: 1px dashed #F5B400; cursor: pointer; text-align: left; }
         .inbox-opcao input { width: 20px; height: 20px; flex: none; }
         .inbox-opcao span { display: flex; flex-direction: column; }
+        .tag-encerrado { display: block; margin: 3px auto 0; padding: 2px 8px; border-radius: 6px; background: #C0252B; color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: .6px; width: fit-content; }
+        .menu-tile-inativo { opacity: .5; cursor: default; }
         .finalizada-por { font-size: 12.5px; opacity: .9; margin: 6px 0; }
         .btn-alterar-jogo { width: 100%; margin-top: 10px; padding: 9px; }
         .jogo-edicao { display: flex; flex-direction: column; gap: 10px; }
@@ -3903,26 +4123,53 @@ export default function PalpitaoApp() {
           );
         })()}
 
+        {screen === "pdfIndividual" && currentUser && (
+          <div className="screen">
+            <button className="btn-voltar" onClick={() => setScreen("menu")}><ArrowLeft size={16} /> VOLTAR</button>
+            <h2 className="title">Gerar PDF por Participante</h2>
+            <p className="pontuacao-legenda" style={{ marginTop: -8 }}>
+              Cria a ficha individual de <strong>{compNome}</strong>: pontuação, comparação com os demais, Hall da Fama, liderança, últimos colocados,
+              placares e times mais palpitados e o jogo a jogo.
+            </p>
+            {pdfIndMsg && <div className="msg-sucesso"><Check size={15} />{pdfIndMsg}</div>}
+            {pdfIndErro && <div className="msg-error"><AlertCircle size={15} />{pdfIndErro}</div>}
+            <div className="field">
+              <label><Users size={12} /> Participante</label>
+              <div className="input-wrap select-wrap">
+                <select value={pdfIndId} onChange={(e) => setPdfIndId(e.target.value)}>
+                  {[...usersComp].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")).map((u) => (
+                    <option key={u.id} value={u.id}>{u.nome}{u.id === currentUser.id ? " (eu)" : ""}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <button className="btn-primary" onClick={() => gerarPdfIndividual(pdfIndId)} disabled={pdfIndOcupado}>
+              {pdfIndOcupado ? <><Loader2 size={16} className="spin" /> GERANDO PDF…</> : <><Download size={16} /> GERAR PDF INDIVIDUAL</>}
+            </button>
+            <p className="pontuacao-legenda" style={{ marginTop: 12 }}>Palpites POSTAR IN-BOX de jogos que ainda não começaram não entram na análise.</p>
+          </div>
+        )}
+
         {screen === "exportarPdf" && currentUser && (
           <div className="screen">
             <button className="btn-voltar" onClick={() => setScreen("menu")}><ArrowLeft size={16} /> VOLTAR</button>
-            <h2 className="title">Gerar PDF</h2>
-            <p className="pontuacao-legenda" style={{ marginTop: -8 }}>Cria um arquivo PDF com as informações de <strong>{compNome}</strong> (somente desta competição) para você enviar aos participantes.</p>
-            {!ehDono ? (
-              <div className="msg-error"><AlertCircle size={15} />Só o Administrador acessa essa tela.</div>
+            <h2 className="title">GERAR PDF DO BOLÃO</h2>
+            <p className="pontuacao-legenda" style={{ marginTop: -8 }}>Cria um arquivo PDF com as informações de <strong>{compNome}</strong> (somente desta competição) para guardar ou enviar aos participantes.</p>
+            {!ehDono && !compFinalizada ? (
+              <div className="msg-error"><AlertCircle size={15} />O PDF do bolão fica disponível depois que o Administrador encerrar a competição.</div>
             ) : (
               <>
                 {pdfMsg && <div className="msg-sucesso"><Check size={15} />{pdfMsg}</div>}
                 {pdfErro && <div className="msg-error"><AlertCircle size={15} />{pdfErro}</div>}
                 <div className="pdf-opcoes">
-                  <label><input type="checkbox" checked={pdfOpcoes.classificacao} onChange={(e) => setPdfOpcoes((o) => ({ ...o, classificacao: e.target.checked }))} />
+                  <label><input type="checkbox" checked={pdfOpcoesEstado.classificacao} onChange={(e) => setPdfOpcoes((o) => ({ ...o, classificacao: e.target.checked }))} />
                     <span><strong>{compFinalizada ? "Classificação final" : "Classificação"}</strong><small>Pontos, cravadas e faixas de cada participante{compFinalizada ? ", com campeão e vice" : ""}</small></span></label>
-                  <label><input type="checkbox" checked={pdfOpcoes.jogos} onChange={(e) => setPdfOpcoes((o) => ({ ...o, jogos: e.target.checked }))} />
+                  <label><input type="checkbox" checked={pdfOpcoesEstado.jogos} onChange={(e) => setPdfOpcoes((o) => ({ ...o, jogos: e.target.checked }))} />
                     <span><strong>Jogos e resultados</strong><small>Todas as rodadas e fases, com data, hora e placar</small></span></label>
-                  <label><input type="checkbox" checked={pdfOpcoes.palpites} onChange={(e) => setPdfOpcoes((o) => ({ ...o, palpites: e.target.checked }))} />
+                  <label><input type="checkbox" checked={pdfOpcoesEstado.palpites} onChange={(e) => setPdfOpcoes((o) => ({ ...o, palpites: e.target.checked }))} />
                     <span><strong>Palpites de todos, rodada a rodada</strong><small>Palpite, pontos e acumulado de cada participante (pode ter várias páginas)</small></span></label>
                 </div>
-                <button className="btn-primary" onClick={gerarPdfCompeticao} disabled={pdfOcupado}>
+                <button className="btn-primary" onClick={() => gerarPdfCompeticao()} disabled={pdfOcupado}>
                   {pdfOcupado ? <><Loader2 size={16} className="spin" /> GERANDO PDF…</> : <><Download size={16} /> GERAR PDF</>}
                 </button>
               </>
@@ -4202,11 +4449,13 @@ export default function PalpitaoApp() {
               <div className="comp-barra-centro">
                 <small>Competição</small>
                 {compAtiva && compAtiva.logo ? renderLogoComp(compAtiva, 72) : <Icone3D tipo="comps" size={64} />}
-                <strong>{compNome}{compFinalizada ? " · FINALIZADA" : ""}</strong>
+                <strong>{compNome}{compFinalizada && <span className="tag-encerrado">BOLÃO ENCERRADO</span>}</strong>
               </div>
               <button className="comp-trocar" onClick={irParaCompeticoes}>Trocar</button>
             </div>
 
+            {compFinalizada && pdfMsg && <div className="msg-sucesso"><Check size={15} />{pdfMsg}</div>}
+            {compFinalizada && pdfErro && <div className="msg-error"><AlertCircle size={15} />{pdfErro}</div>}
             <div className="section-label">Menu principal</div>
 
             <div className="menu-grade">
@@ -4215,7 +4464,7 @@ export default function PalpitaoApp() {
                 <strong>Participantes</strong>
                 <small>Veja quem já entrou</small>
               </button>
-              {currentUser.is_admin && (
+              {currentUser.is_admin && !(compFinalizada && !ehDono) && (
                 <button className="menu-tile" onClick={() => setScreen("aprovarParticipantes")}>
                   {usersPendentes.length > 0 && (
                     <span className="badge-pendente">{usersPendentes.length}</span>
@@ -4276,14 +4525,14 @@ export default function PalpitaoApp() {
                   <small>Crie e gerencie campeonatos</small>
                 </button>
               )}
-              {currentUser.is_admin && (
+              {currentUser.is_admin && !(compFinalizada && !ehDono) && (
                 <button className="menu-tile" onClick={() => setScreen("liberarPalpites")}>
                   <span className="menu-tile-icon"><Icone3D tipo="liberar" /></span>
                   <strong>Liberar Palpites</strong>
                   <small>Libere rodadas</small>
                 </button>
               )}
-              {currentUser.is_admin && (
+              {currentUser.is_admin && !(compFinalizada && !ehDono) && (
                 <button className="menu-tile" onClick={() => setScreen("postarResultado")}>
                   <span className="menu-tile-icon"><Icone3D tipo="resultado" /></span>
                   <strong>Postar Resultado</strong>
@@ -4304,13 +4553,16 @@ export default function PalpitaoApp() {
                   <small>Campeão, vice e os 10 primeiros</small>
                 </button>
               )}
-              {ehDono && (
-                <button className="menu-tile" onClick={() => { setPdfErro(""); setPdfMsg(""); setScreen("exportarPdf"); }}>
-                  <span className="menu-tile-icon"><Icone3D tipo="pdf" /></span>
-                  <strong>Gerar PDF</strong>
-                  <small>Para enviar aos participantes</small>
-                </button>
-              )}
+              <button className={`menu-tile ${compFinalizada || ehDono ? "" : "menu-tile-inativo"}`} onClick={() => { if (!compFinalizada && !ehDono) return; setPdfErro(""); setPdfMsg(""); setScreen("exportarPdf"); }}>
+                <span className="menu-tile-icon"><Icone3D tipo="pdf" /></span>
+                <strong>GERAR PDF DO BOLÃO</strong>
+                <small>{compNome}</small>
+              </button>
+              <button className="menu-tile" onClick={() => { setPdfIndErro(""); setPdfIndMsg(""); setPdfIndId(currentUser.id); setScreen("pdfIndividual"); }}>
+                <span className="menu-tile-icon"><Icone3D tipo="pdf" /></span>
+                <strong>Gerar PDF por Participante</strong>
+                <small>Ficha e análise individual</small>
+              </button>
               {currentUser.is_admin && (
                 <button className="menu-tile" onClick={() => { setJogoErro(""); setConfirmarFinalizar(false); setScreen("finalizarCompeticao"); }}>
                   <span className="menu-tile-icon"><Icone3D tipo="finalizar" /></span>
@@ -4600,7 +4852,7 @@ export default function PalpitaoApp() {
                     <button className="btn-resenha comp-btn" onClick={() => handleClicarCompeticao(c)} disabled={compOcupadaId === c.id}>
                       {compOcupadaId === c.id ? <Loader2 size={26} className="spin" /> : (c.logo ? renderLogoComp(c, 44) : <Icone3D tipo="comps" size={44} />)}
                       <span className="comp-btn-nome">
-                        {c.nome}{c.finalizada ? " (finalizada)" : ""}
+                        {c.nome}{c.finalizada && <span className="tag-encerrado">BOLÃO ENCERRADO</span>}
                         <small className="comp-sub">{rotuloSt}</small>
                       </span>
                     </button>
@@ -4764,7 +5016,7 @@ export default function PalpitaoApp() {
                         <button className="btn-resenha comp-btn" onClick={() => entrarNaCompeticao(c.id)} disabled={compOcupadaId === c.id}>
                           {compOcupadaId === c.id ? <Loader2 size={26} className="spin" /> : (c.logo ? renderLogoComp(c, 38) : <Icone3D tipo="comps" size={38} />)}
                           <span className="comp-btn-nome">
-                            {c.nome}{c.finalizada ? " (finalizada)" : ""}
+                            {c.nome}{c.finalizada && <span className="tag-encerrado">BOLÃO ENCERRADO</span>}
                             <small className="comp-sub">{qtd} participante(s){pend > 0 ? ` · ${pend} aguardando` : ""}{c.link ? " · 🌐 link da classificação cadastrado" : " · sem link da classificação"}</small>
                           </span>
                         </button>
@@ -4861,8 +5113,8 @@ export default function PalpitaoApp() {
             <button className="btn-voltar" onClick={() => setScreen("menu")}><ArrowLeft size={16} /> VOLTAR</button>
             <h2 className="title">Jogos — {compNome}</h2>
 
-            {!currentUser.is_admin ? (
-              <div className="msg-error"><AlertCircle size={15} />Só o Administrador pode cadastrar jogos. Você pode ver os jogos abaixo.</div>
+            {!currentUser.is_admin || (compFinalizada && !ehDono) ? (
+              <div className="msg-error"><AlertCircle size={15} />{compFinalizada && !ehDono ? "BOLÃO ENCERRADO — somente visualização." : "Só o Administrador pode cadastrar jogos. Você pode ver os jogos abaixo."}</div>
             ) : (
               <>
                 {jogoErro && <div className="msg-error"><AlertCircle size={15} />{jogoErro}</div>}
@@ -5014,7 +5266,7 @@ export default function PalpitaoApp() {
                     </div>
                   ) : (
                     <div className="cartao-jogo">
-                      {currentUser.is_admin && (
+                      {currentUser.is_admin && !(compFinalizada && !ehDono) && (
                         <button className="cartao-jogo-apagar" title="Apagar jogo" onClick={() => setConfirmarExclusaoJogoId(j.id)}>
                           <Trash2 size={16} />
                         </button>
@@ -5035,7 +5287,7 @@ export default function PalpitaoApp() {
                           <span className="cartao-time-nome">{j.visitante}</span>
                         </div>
                       </div>
-                      {currentUser.is_admin && (
+                      {currentUser.is_admin && !(compFinalizada && !ehDono) && (
                         <button type="button" className="btn-liberar-mini btn-alterar-jogo" onClick={() => abrirEdicaoJogo(j)}>✎ Alterar jogo (data, hora, times, nome)</button>
                       )}
                       <span className="cartao-status">
@@ -5128,7 +5380,8 @@ export default function PalpitaoApp() {
               const salvo = jogosSalvos[j.id];
               const jaComecou = jogoJaComecou(j);
               const naoLiberado = !j.liberado;
-              const encerrado = (jaComecou || naoLiberado) && !currentUser.is_admin;
+              const bolaoEncerrado = compFinalizada && !ehDono;
+              const encerrado = ((jaComecou || naoLiberado) && !currentUser.is_admin) || bolaoEncerrado;
               return (
                 <div className="jogo-carrossel">
                   <div className="carrossel-nav">
@@ -5173,7 +5426,7 @@ export default function PalpitaoApp() {
 
                     {encerrado ? (
                       <span className="cartao-status">
-                        {jaComecou ? "Jogo já começou — palpites encerrados" : "Aguardando o Administrador liberar essa rodada"}
+                        {bolaoEncerrado ? "BOLÃO ENCERRADO — somente visualização" : jaComecou ? "Jogo já começou — palpites encerrados" : "Aguardando o Administrador liberar essa rodada"}
                       </span>
                     ) : (
                       <label className="inbox-opcao">
