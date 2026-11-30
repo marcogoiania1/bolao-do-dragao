@@ -490,6 +490,7 @@ export default function PalpitaoApp() {
   const [loadingComp, setLoadingComp] = useState(false);
   const [compOcupadaId, setCompOcupadaId] = useState(null);
   const [compRenomearId, setCompRenomearId] = useState(null);
+  const [compCriarAberto, setCompCriarAberto] = useState(false);
   const [compRenomearNome, setCompRenomearNome] = useState("");
   const [compExcluirId, setCompExcluirId] = useState(null);
   const [membroOcupadoId, setMembroOcupadoId] = useState(null);
@@ -1527,6 +1528,24 @@ export default function PalpitaoApp() {
     return { status: 200, body: { participante: semSenha } };
   }
 
+  // O membro sai da Comissão por conta própria; o Administrador também pode tirar um membro
+  async function apiSairDaComissao(tok, participanteId) {
+    await delay(300);
+    const payload = lerToken(tok);
+    const donoId = idDoDono(bancoRef.current);
+    if (!payload || !payload.isAdmin || (payload.id !== participanteId && payload.id !== donoId)) {
+      return { status: 403, body: { erro: "Você só pode sair da Comissão por conta própria." } };
+    }
+    if (participanteId === donoId) return { status: 409, body: { erro: "O Administrador não pode sair da Comissão." } };
+    bancoRef.current = (await carregarParticipantes()) ?? bancoRef.current;
+    const idx = bancoRef.current.findIndex((x) => x.id === participanteId);
+    if (idx === -1) return { status: 404, body: { erro: "Participante não encontrado." } };
+    bancoRef.current[idx] = { ...bancoRef.current[idx], is_admin: false };
+    await salvarParticipantes(bancoRef.current);
+    setUsers([...bancoRef.current]);
+    return { status: 200, body: { ok: true } };
+  }
+
   async function apiPromoverAdmin(tok, participanteId) {
     await delay(400);
     const payload = lerToken(tok);
@@ -2287,7 +2306,7 @@ export default function PalpitaoApp() {
     setCompOcupadaId(id);
     try {
       const res = await apiRenomearCompeticao(token, id, compRenomearNome, compRenomearLogo, compRenomearLink);
-      if (res.status === 200) setCompRenomearId(null);
+      if (res.status === 200) { setCompRenomearId(null); setCompMsg("Competição atualizada!"); setScreen("menu"); }
       else setCompErro(res.body.erro);
     } finally {
       setCompOcupadaId(null);
@@ -2353,6 +2372,7 @@ export default function PalpitaoApp() {
   async function gerarPdfIndividual(partId) {
     setPdfIndErro(""); setPdfIndMsg("");
     if (!partId) { setPdfIndErro("Escolha um participante."); return; }
+    if (!currentUser.is_admin && partId !== currentUser.id) { setPdfIndErro("Você só pode gerar o seu próprio PDF."); return; }
     setPdfIndOcupado(true);
     try {
       await carregarScriptExterno("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
@@ -3145,6 +3165,25 @@ export default function PalpitaoApp() {
     }
   }
 
+  async function handleSairDaComissao(id, nomeParticipante) {
+    setPromoverMsg(""); setPromoverErro("");
+    setPromovendoId(id);
+    try {
+      const res = await apiSairDaComissao(token, id);
+      if (res.status === 200) {
+        if (id === currentUser.id) {
+          setToken(gerarToken({ id, isAdmin: false }));
+          setCurrentUser({ ...currentUser, is_admin: false });
+          setPromoverMsg("Você saiu da Comissão e agora é Participante.");
+        } else setPromoverMsg(`${nomeParticipante} saiu da Comissão.`);
+      } else setPromoverErro(res.body.erro);
+    } catch (err) {
+      setPromoverErro("Erro inesperado: " + err.message);
+    } finally {
+      setPromovendoId(null);
+    }
+  }
+
   async function handlePromoverAdmin(id, nomeParticipante) {
     setPromoverMsg(""); setPromoverErro("");
     setPromovendoId(id);
@@ -3562,6 +3601,11 @@ export default function PalpitaoApp() {
         .comp-logo-vazio { display: flex; align-items: center; justify-content: center; color: var(--muted); }
         .comp-logo-btn { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
         .comp-edicao { flex-wrap: wrap; }
+        .part-item { flex-direction: column; align-items: stretch; gap: 8px; }
+        .part-linha1 { display: flex; align-items: center; gap: 10px; }
+        .part-linha1 .tag-papel { flex-shrink: 0; }
+        .part-linha2 { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+        .tag-papel-comum { color: var(--chalk); opacity: .75; }
         .tag-papel { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; color: #F2C230;
           border: 1px solid rgba(242,194,48,0.45); border-radius: 10px; padding: 2px 7px; white-space: nowrap; }
         .tela-login { justify-content: flex-start; }
@@ -3689,6 +3733,8 @@ export default function PalpitaoApp() {
         .comp-link-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; padding: 9px 12px;
           border-radius: 12px; border: 1px solid #5BD0FF; background: rgba(91,208,255,0.12); color: inherit; font-weight: 800; font-size: 12.5px;
           letter-spacing: .4px; cursor: pointer; }
+        .comp-lista-livre { overflow: visible; max-height: none; }
+        .comp-criar-btn { margin-top: 4px; margin-bottom: 14px; }
         .comp-bloco { margin-bottom: 10px; }
         .comp-bloco .comp-btn { margin-top: 0; }
         .comp-bloco .comp-acoes { margin-top: 6px; }
@@ -4128,7 +4174,7 @@ export default function PalpitaoApp() {
             <button className="btn-voltar" onClick={() => setScreen("menu")}><ArrowLeft size={16} /> VOLTAR</button>
             <h2 className="title">Gerar PDF por Participante</h2>
             <p className="pontuacao-legenda" style={{ marginTop: -8 }}>
-              Cria a ficha individual de <strong>{compNome}</strong>: pontuação, comparação com os demais, Hall da Fama, liderança, últimos colocados,
+              {currentUser.is_admin ? "" : "Você gera somente o seu próprio PDF. "}Cria a ficha individual de <strong>{compNome}</strong>: pontuação, comparação com os demais, Hall da Fama, liderança, últimos colocados,
               placares e times mais palpitados e o jogo a jogo.
             </p>
             {pdfIndMsg && <div className="msg-sucesso"><Check size={15} />{pdfIndMsg}</div>}
@@ -4136,14 +4182,14 @@ export default function PalpitaoApp() {
             <div className="field">
               <label><Users size={12} /> Participante</label>
               <div className="input-wrap select-wrap">
-                <select value={pdfIndId} onChange={(e) => setPdfIndId(e.target.value)}>
-                  {[...usersComp].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")).map((u) => (
+                <select value={currentUser.is_admin ? pdfIndId : currentUser.id} onChange={(e) => setPdfIndId(e.target.value)} disabled={!currentUser.is_admin}>
+                  {[...usersComp].filter((u) => currentUser.is_admin || u.id === currentUser.id).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")).map((u) => (
                     <option key={u.id} value={u.id}>{u.nome}{u.id === currentUser.id ? " (eu)" : ""}</option>
                   ))}
                 </select>
               </div>
             </div>
-            <button className="btn-primary" onClick={() => gerarPdfIndividual(pdfIndId)} disabled={pdfIndOcupado}>
+            <button className="btn-primary" onClick={() => gerarPdfIndividual(currentUser.is_admin ? pdfIndId : currentUser.id)} disabled={pdfIndOcupado}>
               {pdfIndOcupado ? <><Loader2 size={16} className="spin" /> GERANDO PDF…</> : <><Download size={16} /> GERAR PDF INDIVIDUAL</>}
             </button>
             <p className="pontuacao-legenda" style={{ marginTop: 12 }}>Palpites POSTAR IN-BOX de jogos que ainda não começaram não entram na análise.</p>
@@ -4539,6 +4585,13 @@ export default function PalpitaoApp() {
                   <small>Placar final de cada rodada</small>
                 </button>
               )}
+              {currentUser.is_admin && !(compFinalizada && !ehDono) && compAtiva && (
+                <button className="menu-tile" onClick={() => { setCompErro(""); setCompMsg(""); setCompRenomearNome(compAtiva.nome); setCompRenomearLogo(undefined); setCompRenomearLink(compAtiva.link || ""); setScreen("compEditar"); }}>
+                  <span className="menu-tile-icon"><Icone3D tipo="web" /></span>
+                  <strong>Editar / Link</strong>
+                  <small>Nome, logo e link da classificação</small>
+                </button>
+              )}
               {compAtiva && compAtiva.link && (
                 <button className="menu-tile" onClick={() => window.open(compAtiva.link, "_blank", "noopener,noreferrer")}>
                   <span className="menu-tile-icon"><Icone3D tipo="web" /></span>
@@ -4679,24 +4732,37 @@ export default function PalpitaoApp() {
                     <button className="btn-confirmar-nao" onClick={() => setConfirmarExclusaoId(null)}>Não</button>
                   </div>
                 ) : (
-                  <div className="list-item" key={u.id}>
-                    {u.foto_url ? <img src={u.foto_url} alt={u.nome} /> : <div className="avatar-mini-vazio avatar-3d"><Icone3D tipo="pessoa" size={34} /></div>}
-                    <span className="n">{u.nome}</span>
-                    {u.is_admin && <span className="tag-papel"><Shield size={11} /> {u.id === idDono ? "Administrador" : "Comissão"}</span>}
-                    {currentUser.is_admin && u.id !== currentUser.id && (u.id !== idDono) && (
-                      <button className="btn-promover" title="Definir senha provisória" onClick={() => { setSenhaResetId(u.id); setSenhaResetValor(""); setPromoverErro(""); setPromoverMsg(""); }}>
-                        <Lock size={11} /> Senha
-                      </button>
-                    )}
-                    {currentUser.is_admin && !u.is_admin && (
-                      <button className="btn-promover" onClick={() => handlePromoverAdmin(u.id, u.nome)} disabled={promovendoId === u.id}>
-                        {promovendoId === u.id ? <Loader2 size={12} className="spin" /> : <><Shield size={11} /> Promover a Comissão</>}
-                      </button>
-                    )}
-                    {currentUser.is_admin && u.id !== idDono && (
-                      <button className="jogo-del" title="Excluir da competição" onClick={() => setConfirmarExclusaoId(u.id)}>
-                        <Trash2 size={14} />
-                      </button>
+                  <div className="list-item part-item" key={u.id}>
+                    <div className="part-linha1">
+                      {u.foto_url ? <img src={u.foto_url} alt={u.nome} /> : <div className="avatar-mini-vazio avatar-3d"><Icone3D tipo="pessoa" size={34} /></div>}
+                      <span className="n">{u.nome}</span>
+                      <span className={`tag-papel ${u.is_admin ? "" : "tag-papel-comum"}`}>
+                        {u.is_admin ? <Shield size={11} /> : <Trophy size={11} />} {u.id === idDono ? "Administrador" : u.is_admin ? "Membro da Comissão" : "Participante"}
+                      </span>
+                    </div>
+                    {currentUser.is_admin && (u.id !== idDono) && (
+                      <div className="part-linha2">
+                        {u.id !== currentUser.id && (
+                          <button className="btn-promover" title="Definir senha provisória" onClick={() => { setSenhaResetId(u.id); setSenhaResetValor(""); setPromoverErro(""); setPromoverMsg(""); }}>
+                            <Lock size={11} /> Senha
+                          </button>
+                        )}
+                        {!u.is_admin && (
+                          <button className="btn-promover" onClick={() => handlePromoverAdmin(u.id, u.nome)} disabled={promovendoId === u.id}>
+                            {promovendoId === u.id ? <Loader2 size={12} className="spin" /> : <><Shield size={11} /> Promover a Comissão</>}
+                          </button>
+                        )}
+                        {u.is_admin && (ehDono || u.id === currentUser.id) && (
+                          <button className="btn-promover" onClick={() => handleSairDaComissao(u.id, u.nome)} disabled={promovendoId === u.id}>
+                            {promovendoId === u.id ? <Loader2 size={12} className="spin" /> : <><LogOut size={11} /> {u.id === currentUser.id ? "Sair da Comissão" : "Tirar da Comissão"}</>}
+                          </button>
+                        )}
+                        {u.id !== currentUser.id && (
+                          <button className="jogo-del" title="Excluir da competição" onClick={() => setConfirmarExclusaoId(u.id)}>
+                            <Trash2 size={14} />
+                          </button>
+                        )}
+                      </div>
                     )}
                   </div>
                 )
@@ -4856,12 +4922,6 @@ export default function PalpitaoApp() {
                         <small className="comp-sub">{rotuloSt}</small>
                       </span>
                     </button>
-                    {c.link && (
-                      <button className="comp-link-btn" onClick={() => window.open(c.link, "_blank", "noopener,noreferrer")}>
-                        <Icone3D tipo="web" size={26} />
-                        <span>CLASSIFICAÇÃO · {c.nome}</span>
-                      </button>
-                    )}
                   </div>
                 );
               })}
@@ -4916,14 +4976,51 @@ export default function PalpitaoApp() {
               <div className="msg-error"><AlertCircle size={15} />Só o Administrador acessa essa tela.</div>
             ) : (
               <>
-                <p className="pontuacao-legenda">
-                  Cada competição tem seus próprios participantes, jogos, palpites, resultados e classificação.
-                  Ao criar uma, ela aparece no menu inicial para os participantes pedirem entrada.
-                </p>
                 {compMsg && <div className="msg-sucesso"><Check size={15} />{compMsg}</div>}
                 {compErro && <div className="msg-error"><AlertCircle size={15} />{compErro}</div>}
 
-                {ehDono ? (<form onSubmit={handleCriarCompeticao}>
+                <div className="comp-lista-botoes comp-lista-livre">
+                  {competicoes.map((c) => {
+                    const qtd = Object.values(c.membros || {}).filter((v) => v === "aprovado").length;
+                    const pend = Object.values(c.membros || {}).filter((v) => v === "pendente").length;
+                    if (compExcluirId === c.id) {
+                      return (
+                        <div className="list-item confirmar-exclusao" key={c.id}>
+                          <span className="n">Excluir <strong>{c.nome}</strong> com todos os jogos e palpites?</span>
+                          <button className="btn-confirmar-sim" onClick={() => handleExcluirCompeticao(c.id)} disabled={compOcupadaId === c.id}>
+                            {compOcupadaId === c.id ? <Loader2 size={12} className="spin" /> : "Sim"}
+                          </button>
+                          <button className="btn-confirmar-nao" onClick={() => setCompExcluirId(null)}>Não</button>
+                        </div>
+                      );
+                    }
+                    return (
+                      <div className="comp-bloco" key={c.id}>
+                        <button className="btn-resenha comp-btn" onClick={() => entrarNaCompeticao(c.id)} disabled={compOcupadaId === c.id}>
+                          {compOcupadaId === c.id ? <Loader2 size={26} className="spin" /> : (c.logo ? renderLogoComp(c, 38) : <Icone3D tipo="comps" size={38} />)}
+                          <span className="comp-btn-nome">
+                            {c.nome}{c.finalizada && <span className="tag-encerrado">BOLÃO ENCERRADO</span>}
+                            <small className="comp-sub">{qtd} participante(s){pend > 0 ? ` · ${pend} aguardando` : ""}{c.link ? " · 🌐 link da classificação cadastrado" : " · sem link da classificação"}</small>
+                          </span>
+                        </button>
+                        <div className="comp-acoes">
+                          {ehDono && c.id !== COMP_LEGADA_ID && (
+                            <button className="jogo-del" title="Excluir competição" onClick={() => setCompExcluirId(c.id)}>
+                              <Trash2 size={14} />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                {ehDono && (
+                  <button className="btn-resenha comp-criar-btn" onClick={() => setCompCriarAberto((v) => !v)}>
+                    <Icone3D tipo="comps" size={44} />
+                    <span>{compCriarAberto ? "FECHAR" : "CRIAR COMPETIÇÃO"}</span>
+                  </button>
+                )}
+                {ehDono ? (compCriarAberto && <form onSubmit={handleCriarCompeticao}>
                   <div className="field">
                     <label><Trophy size={12} /> Nome da nova competição</label>
                     <div className="input-wrap">
@@ -4949,25 +5046,21 @@ export default function PalpitaoApp() {
                   <p className="pontuacao-legenda">Criar e excluir competições é permitido apenas ao Administrador.</p>
                 )}
 
-                <div className="section-label" style={{ marginTop: 18 }}>Competições cadastradas ({competicoes.length})</div>
-                <div className="list">
-                  {competicoes.map((c) => {
-                    const qtd = Object.values(c.membros || {}).filter((v) => v === "aprovado").length;
-                    const pend = Object.values(c.membros || {}).filter((v) => v === "pendente").length;
-                    if (compExcluirId === c.id) {
-                      return (
-                        <div className="list-item confirmar-exclusao" key={c.id}>
-                          <span className="n">Excluir <strong>{c.nome}</strong> com todos os jogos e palpites?</span>
-                          <button className="btn-confirmar-sim" onClick={() => handleExcluirCompeticao(c.id)} disabled={compOcupadaId === c.id}>
-                            {compOcupadaId === c.id ? <Loader2 size={12} className="spin" /> : "Sim"}
-                          </button>
-                          <button className="btn-confirmar-nao" onClick={() => setCompExcluirId(null)}>Não</button>
-                        </div>
-                      );
-                    }
-                    if (compRenomearId === c.id) {
-                      return (
-                        <div className="comp-edicao-card" key={c.id}>
+              </>
+            )}
+          </div>
+        )}
+
+        {screen === "compEditar" && currentUser && compAtiva && (
+          <div className="screen">
+            <button className="btn-voltar" onClick={() => setScreen("menu")}><ArrowLeft size={16} /> VOLTAR</button>
+            <h2 className="title">Editar Competição</h2>
+            {compMsg && <div className="msg-sucesso"><Check size={15} />{compMsg}</div>}
+            {compErro && <div className="msg-error"><AlertCircle size={15} />{compErro}</div>}
+            {!currentUser.is_admin ? (
+              <div className="msg-error"><AlertCircle size={15} />Só o Administrador ou a Comissão acessa essa tela.</div>
+            ) : (
+                        <div className="comp-edicao-card" >
                           <div className="comp-edicao-titulo">Editando competição</div>
 
                           <div className="comp-edicao-campo">
@@ -4979,19 +5072,19 @@ export default function PalpitaoApp() {
                           <div className="comp-edicao-campo">
                             <label>Logo</label>
                             <div className="comp-logo-linha">
-                              {(() => { const lg = compRenomearLogo === undefined ? c.logo : compRenomearLogo; return lg ? <img className="comp-logo-prev" src={lg} alt="Logo" /> : <Icone3D tipo="comps" size={44} />; })()}
+                              {(() => { const lg = compRenomearLogo === undefined ? compAtiva.logo : compRenomearLogo; return lg ? <img className="comp-logo-prev" src={lg} alt="Logo" /> : <Icone3D tipo="comps" size={44} />; })()}
                               <label className="btn-liberar-mini comp-logo-btn">
                                 Trocar imagem
                                 <input type="file" accept="image/*" style={{ display: "none" }} onChange={(e) => handleEscolherLogo(e, "editar")} />
                               </label>
-                              {(compRenomearLogo === undefined ? c.logo : compRenomearLogo) && (
+                              {(compRenomearLogo === undefined ? compAtiva.logo : compRenomearLogo) && (
                                 <button type="button" className="btn-confirmar-nao" onClick={() => setCompRenomearLogo(null)}>Tirar logo</button>
                               )}
                             </div>
                           </div>
 
                           <div className="comp-edicao-campo comp-edicao-link">
-                            <label><Icone3D tipo="web" size={22} /> Link da Classificação de {compRenomearNome || c.nome}</label>
+                            <label><Icone3D tipo="web" size={22} /> Link da Classificação de {compRenomearNome || compAtiva.nome}</label>
                             <input className="comp-renomear-input" value={compRenomearLink} maxLength={300} inputMode="url"
                               placeholder="Cole aqui o endereço do site (ex.: www.meusite.com/classificacao)" onChange={(e) => setCompRenomearLink(e.target.value)} />
                             <small>Os participantes ganham um botão que abre esse site fora do app. Deixe em branco para não mostrar o botão.</small>
@@ -5003,42 +5096,12 @@ export default function PalpitaoApp() {
                           </div>
 
                           <div className="comp-edicao-botoes">
-                            <button className="btn-confirmar-sim" onClick={() => handleRenomearCompeticao(c.id)} disabled={compOcupadaId === c.id}>
-                              {compOcupadaId === c.id ? <Loader2 size={12} className="spin" /> : <><Check size={12} /> Salvar</>}
+                            <button className="btn-confirmar-sim" onClick={() => handleRenomearCompeticao(compAtiva.id)} disabled={compOcupadaId === compAtiva.id}>
+                              {compOcupadaId === compAtiva.id ? <Loader2 size={12} className="spin" /> : <><Check size={12} /> Salvar</>}
                             </button>
-                            <button className="btn-confirmar-nao" onClick={() => setCompRenomearId(null)}>Cancelar</button>
+                            <button className="btn-confirmar-nao" onClick={() => setScreen("menu")}>Cancelar</button>
                           </div>
                         </div>
-                      );
-                    }
-                    return (
-                      <div className="comp-bloco" key={c.id}>
-                        <button className="btn-resenha comp-btn" onClick={() => entrarNaCompeticao(c.id)} disabled={compOcupadaId === c.id}>
-                          {compOcupadaId === c.id ? <Loader2 size={26} className="spin" /> : (c.logo ? renderLogoComp(c, 38) : <Icone3D tipo="comps" size={38} />)}
-                          <span className="comp-btn-nome">
-                            {c.nome}{c.finalizada && <span className="tag-encerrado">BOLÃO ENCERRADO</span>}
-                            <small className="comp-sub">{qtd} participante(s){pend > 0 ? ` · ${pend} aguardando` : ""}{c.link ? " · 🌐 link da classificação cadastrado" : " · sem link da classificação"}</small>
-                          </span>
-                        </button>
-                        {c.link && (
-                          <button className="comp-link-btn" onClick={() => window.open(c.link, "_blank", "noopener,noreferrer")}>
-                            <Icone3D tipo="web" size={26} />
-                            <span>CLASSIFICAÇÃO · {c.nome}</span>
-                          </button>
-                        )}
-                        <div className="comp-acoes">
-                          <button className="btn-promover" title="Editar nome, logo e link da classificação" onClick={() => { setCompRenomearId(c.id); setCompRenomearNome(c.nome); setCompRenomearLogo(undefined); setCompRenomearLink(c.link || ""); }}>Editar / Link</button>
-                          {ehDono && c.id !== COMP_LEGADA_ID && (
-                            <button className="jogo-del" title="Excluir competição" onClick={() => setCompExcluirId(c.id)}>
-                              <Trash2 size={14} />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </>
             )}
           </div>
         )}
