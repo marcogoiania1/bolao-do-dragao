@@ -712,6 +712,11 @@ export default function PalpitaoApp() {
       registrarLog("POST", "/cadastro", 400, body);
       return { status: 400, body };
     }
+    if (String(nome).trim().length > 15) {
+      const body = { erro: "O nome do jogador pode ter no máximo 15 caracteres." };
+      registrarLog("POST", "/cadastro", 400, body);
+      return { status: 400, body };
+    }
     if (!foto) {
       const body = { erro: "A foto é obrigatória. Toque em TIRAR FOTO." };
       registrarLog("POST", "/cadastro", 400, body);
@@ -2850,6 +2855,7 @@ export default function PalpitaoApp() {
       setCadastroErro("Preencha nome e senha.");
       return;
     }
+    if (nome.trim().length > 15) { setCadastroErro("O nome do jogador pode ter no máximo 15 caracteres."); return; }
     if (celular.replace(/\D/g, "").length < 10) { setCadastroErro("O celular é obrigatório. Informe o número com DDD."); return; }
     if (senha !== confirmarSenha) { setCadastroErro("As senhas não coincidem."); return; }
 
@@ -4282,10 +4288,10 @@ export default function PalpitaoApp() {
             {loginMsg && <div className="msg-error"><AlertCircle size={15} />{loginMsg}</div>}
             <div>
               <div className="field">
-                <label><UserIcon size={12} /> Nome completo</label>
+                <label><UserIcon size={12} /> Nome do jogador</label>
                 <div className="input-wrap">
                   <UserIcon size={16} />
-                  <input value={loginContato} onChange={(e) => setLoginContato(e.target.value)} placeholder="Seu nome completo"
+                  <input value={loginContato} onChange={(e) => setLoginContato(e.target.value)} placeholder="Seu nome de jogador"
                     autoComplete="off" name="login-nome-bolao" />
                 </div>
               </div>
@@ -4642,8 +4648,8 @@ export default function PalpitaoApp() {
                 <input ref={fileInputRef} type="file" accept="image/*" capture="user" onChange={handleFoto} style={{ display: "none" }} />
               </div>
               <div className="field">
-                <label><UserIcon size={12} /> Nome completo</label>
-                <div className="input-wrap"><UserIcon size={16} /><input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Seu nome" /></div>
+                <label><UserIcon size={12} /> Nome do jogador (login — não pode ser alterado) · máx. 15 letras</label>
+                <div className="input-wrap"><UserIcon size={16} /><input value={nome} maxLength={15} onChange={(e) => setNome(e.target.value.slice(0, 15))} placeholder="Seu nome (até 15 letras)" /></div>
               </div>
               <div className="field">
                 <label><Phone size={12} /> Celular (obrigatório)</label>
@@ -6217,7 +6223,7 @@ export default function PalpitaoApp() {
             </div>
 
             <div className="field">
-              <label><UserIcon size={12} /> Nome completo (login — não pode ser alterado)</label>
+              <label><UserIcon size={12} /> Nome do jogador (login — não pode ser alterado)</label>
               <div className="input-wrap input-wrap-disabled"><UserIcon size={16} /><input value={currentUser.nome} disabled /></div>
             </div>
             <div className="field">
