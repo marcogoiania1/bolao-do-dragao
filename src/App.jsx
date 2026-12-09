@@ -9,7 +9,42 @@ import {
 } from "lucide-react";
 // Armazenamento externo (Firebase Firestore) — substitui o antigo window.storage do Claude.
 // Ver src/firebase.js para a configuração e as funções storageGet/storageSet.
-import { storageGet, storageSet } from "./firebase";
+import { storageGet as _storageGet, storageSet as _storageSet } from "./firebase";
+// ===== MODO VISITANTE: dados 100% fictícios, só leitura =====
+const VISITANTE_DADOS = {"palpitao_participantes": "[{\"id\": \"p1\", \"nome\": \"Administrador (exemplo)\", \"celular\": \"(00) 00000-0000\", \"email\": \"\", \"senha_hash\": \"a1b2c3d4e5f60718:417e41bcaeea95de21c78932c6e390b530dc13fb5e99d1ceee28eac2e024f817\", \"foto_url\": \"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'120'%20height%3D'120'%3E%3Crect%20width%3D'120'%20height%3D'120'%20fill%3D'%23C0252B'%2F%3E%3Ctext%20x%3D'60'%20y%3D'78'%20font-size%3D'52'%20font-family%3D'Arial'%20font-weight%3D'bold'%20text-anchor%3D'middle'%20fill%3D'white'%3EMA%3C%2Ftext%3E%3C%2Fsvg%3E\", \"is_admin\": true, \"aprovado\": true, \"criado_em\": \"2026-09-01T23:41:30.214Z\"}, {\"id\": \"p2\", \"nome\": \"Comissão (exemplo)\", \"celular\": \"(00) 00000-0000\", \"email\": \"\", \"senha_hash\": \"a1b2c3d4e5f60718:417e41bcaeea95de21c78932c6e390b530dc13fb5e99d1ceee28eac2e024f817\", \"foto_url\": \"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'120'%20height%3D'120'%3E%3Crect%20width%3D'120'%20height%3D'120'%20fill%3D'%232B6CB0'%2F%3E%3Ctext%20x%3D'60'%20y%3D'78'%20font-size%3D'52'%20font-family%3D'Arial'%20font-weight%3D'bold'%20text-anchor%3D'middle'%20fill%3D'white'%3EAP%3C%2Ftext%3E%3C%2Fsvg%3E\", \"is_admin\": true, \"aprovado\": true, \"criado_em\": \"2026-09-02T23:41:30.214Z\"}, {\"id\": \"p3\", \"nome\": \"João Pedro\", \"celular\": \"(00) 00000-0000\", \"email\": \"\", \"senha_hash\": \"a1b2c3d4e5f60718:417e41bcaeea95de21c78932c6e390b530dc13fb5e99d1ceee28eac2e024f817\", \"foto_url\": \"\", \"is_admin\": false, \"aprovado\": true, \"criado_em\": \"2026-09-03T23:41:30.214Z\"}, {\"id\": \"p4\", \"nome\": \"Maria Clara\", \"celular\": \"(00) 00000-0000\", \"email\": \"\", \"senha_hash\": \"a1b2c3d4e5f60718:417e41bcaeea95de21c78932c6e390b530dc13fb5e99d1ceee28eac2e024f817\", \"foto_url\": \"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'120'%20height%3D'120'%3E%3Crect%20width%3D'120'%20height%3D'120'%20fill%3D'%23B7791F'%2F%3E%3Ctext%20x%3D'60'%20y%3D'78'%20font-size%3D'52'%20font-family%3D'Arial'%20font-weight%3D'bold'%20text-anchor%3D'middle'%20fill%3D'white'%3EMC%3C%2Ftext%3E%3C%2Fsvg%3E\", \"is_admin\": false, \"aprovado\": true, \"criado_em\": \"2026-09-04T23:41:30.214Z\"}, {\"id\": \"p5\", \"nome\": \"Carlos Eduardo\", \"celular\": \"(00) 00000-0000\", \"email\": \"\", \"senha_hash\": \"a1b2c3d4e5f60718:417e41bcaeea95de21c78932c6e390b530dc13fb5e99d1ceee28eac2e024f817\", \"foto_url\": \"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'120'%20height%3D'120'%3E%3Crect%20width%3D'120'%20height%3D'120'%20fill%3D'%236B46C1'%2F%3E%3Ctext%20x%3D'60'%20y%3D'78'%20font-size%3D'52'%20font-family%3D'Arial'%20font-weight%3D'bold'%20text-anchor%3D'middle'%20fill%3D'white'%3ECE%3C%2Ftext%3E%3C%2Fsvg%3E\", \"is_admin\": false, \"aprovado\": true, \"criado_em\": \"2026-09-05T23:41:30.214Z\"}, {\"id\": \"p6\", \"nome\": \"Dona Lourdes\", \"celular\": \"(00) 00000-0000\", \"email\": \"\", \"senha_hash\": \"a1b2c3d4e5f60718:417e41bcaeea95de21c78932c6e390b530dc13fb5e99d1ceee28eac2e024f817\", \"foto_url\": \"\", \"is_admin\": false, \"aprovado\": true, \"criado_em\": \"2026-09-06T23:41:30.214Z\"}, {\"id\": \"p7\", \"nome\": \"Seu Antônio\", \"celular\": \"(00) 00000-0000\", \"email\": \"\", \"senha_hash\": \"a1b2c3d4e5f60718:417e41bcaeea95de21c78932c6e390b530dc13fb5e99d1ceee28eac2e024f817\", \"foto_url\": \"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'120'%20height%3D'120'%3E%3Crect%20width%3D'120'%20height%3D'120'%20fill%3D'%232C7A7B'%2F%3E%3Ctext%20x%3D'60'%20y%3D'78'%20font-size%3D'52'%20font-family%3D'Arial'%20font-weight%3D'bold'%20text-anchor%3D'middle'%20fill%3D'white'%3ESA%3C%2Ftext%3E%3C%2Fsvg%3E\", \"is_admin\": false, \"aprovado\": true, \"criado_em\": \"2026-09-07T23:41:30.214Z\"}, {\"id\": \"p8\", \"nome\": \"Beatriz Lima\", \"celular\": \"(00) 00000-0000\", \"email\": \"\", \"senha_hash\": \"a1b2c3d4e5f60718:417e41bcaeea95de21c78932c6e390b530dc13fb5e99d1ceee28eac2e024f817\", \"foto_url\": \"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'120'%20height%3D'120'%3E%3Crect%20width%3D'120'%20height%3D'120'%20fill%3D'%23B83280'%2F%3E%3Ctext%20x%3D'60'%20y%3D'78'%20font-size%3D'52'%20font-family%3D'Arial'%20font-weight%3D'bold'%20text-anchor%3D'middle'%20fill%3D'white'%3EBL%3C%2Ftext%3E%3C%2Fsvg%3E\", \"is_admin\": false, \"aprovado\": true, \"criado_em\": \"2026-09-08T23:41:30.214Z\"}, {\"id\": \"p9\", \"nome\": \"Lucas Gabriel\", \"celular\": \"(00) 00000-0000\", \"email\": \"\", \"senha_hash\": \"a1b2c3d4e5f60718:417e41bcaeea95de21c78932c6e390b530dc13fb5e99d1ceee28eac2e024f817\", \"foto_url\": \"\", \"is_admin\": false, \"aprovado\": true, \"criado_em\": \"2026-09-09T23:41:30.214Z\"}, {\"id\": \"p10\", \"nome\": \"Fernanda Souza\", \"celular\": \"(00) 00000-0000\", \"email\": \"\", \"senha_hash\": \"a1b2c3d4e5f60718:417e41bcaeea95de21c78932c6e390b530dc13fb5e99d1ceee28eac2e024f817\", \"foto_url\": \"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'120'%20height%3D'120'%3E%3Crect%20width%3D'120'%20height%3D'120'%20fill%3D'%23D69E2E'%2F%3E%3Ctext%20x%3D'60'%20y%3D'78'%20font-size%3D'52'%20font-family%3D'Arial'%20font-weight%3D'bold'%20text-anchor%3D'middle'%20fill%3D'white'%3EFS%3C%2Ftext%3E%3C%2Fsvg%3E\", \"is_admin\": false, \"aprovado\": true, \"criado_em\": \"2026-09-10T23:41:30.214Z\"}, {\"id\": \"p11\", \"nome\": \"Rafael Costa\", \"celular\": \"(00) 00000-0000\", \"email\": \"\", \"senha_hash\": \"a1b2c3d4e5f60718:417e41bcaeea95de21c78932c6e390b530dc13fb5e99d1ceee28eac2e024f817\", \"foto_url\": \"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'120'%20height%3D'120'%3E%3Crect%20width%3D'120'%20height%3D'120'%20fill%3D'%233182CE'%2F%3E%3Ctext%20x%3D'60'%20y%3D'78'%20font-size%3D'52'%20font-family%3D'Arial'%20font-weight%3D'bold'%20text-anchor%3D'middle'%20fill%3D'white'%3ERC%3C%2Ftext%3E%3C%2Fsvg%3E\", \"is_admin\": false, \"aprovado\": true, \"criado_em\": \"2026-09-11T23:41:30.214Z\"}, {\"id\": \"p12\", \"nome\": \"Vovó Dirce\", \"celular\": \"(00) 00000-0000\", \"email\": \"\", \"senha_hash\": \"a1b2c3d4e5f60718:417e41bcaeea95de21c78932c6e390b530dc13fb5e99d1ceee28eac2e024f817\", \"foto_url\": \"\", \"is_admin\": false, \"aprovado\": true, \"criado_em\": \"2026-09-12T23:41:30.214Z\"}, {\"id\": \"p13\", \"nome\": \"Pedro Henrique (10 anos)\", \"celular\": \"(00) 00000-0000\", \"email\": \"\", \"senha_hash\": \"a1b2c3d4e5f60718:417e41bcaeea95de21c78932c6e390b530dc13fb5e99d1ceee28eac2e024f817\", \"foto_url\": \"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'120'%20height%3D'120'%3E%3Crect%20width%3D'120'%20height%3D'120'%20fill%3D'%23DD6B20'%2F%3E%3Ctext%20x%3D'60'%20y%3D'78'%20font-size%3D'52'%20font-family%3D'Arial'%20font-weight%3D'bold'%20text-anchor%3D'middle'%20fill%3D'white'%3EPH%3C%2Ftext%3E%3C%2Fsvg%3E\", \"is_admin\": false, \"aprovado\": true, \"criado_em\": \"2026-09-13T23:41:30.214Z\"}, {\"id\": \"p14\", \"nome\": \"Juliana Alves\", \"celular\": \"(00) 00000-0000\", \"email\": \"\", \"senha_hash\": \"a1b2c3d4e5f60718:417e41bcaeea95de21c78932c6e390b530dc13fb5e99d1ceee28eac2e024f817\", \"foto_url\": \"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'120'%20height%3D'120'%3E%3Crect%20width%3D'120'%20height%3D'120'%20fill%3D'%23805AD5'%2F%3E%3Ctext%20x%3D'60'%20y%3D'78'%20font-size%3D'52'%20font-family%3D'Arial'%20font-weight%3D'bold'%20text-anchor%3D'middle'%20fill%3D'white'%3EJA%3C%2Ftext%3E%3C%2Fsvg%3E\", \"is_admin\": false, \"aprovado\": true, \"criado_em\": \"2026-09-14T23:41:30.214Z\"}, {\"id\": \"visitante\", \"nome\": \"Visitante\", \"celular\": \"(00) 00000-0000\", \"email\": \"\", \"senha_hash\": \"\", \"foto_url\": \"\", \"is_admin\": false, \"aprovado\": true, \"criado_em\": \"2026-01-01T00:00:00.000Z\"}]", "palpitao_competicoes": "[{\"id\": \"serie-b-2026\", \"nome\": \"SERIE B 2026 (EXEMPLO)\", \"criado_em\": \"2026-09-01T23:41:30.214Z\", \"membros\": {\"p1\": \"aprovado\", \"p2\": \"aprovado\", \"p3\": \"aprovado\", \"p4\": \"aprovado\", \"p5\": \"aprovado\", \"p6\": \"aprovado\", \"p7\": \"aprovado\", \"p8\": \"aprovado\", \"p9\": \"aprovado\", \"p10\": \"aprovado\", \"p11\": \"aprovado\", \"p12\": \"aprovado\", \"p13\": \"aprovado\", \"p14\": \"aprovado\", \"visitante\": \"aprovado\"}}, {\"id\": \"goianao-2027\", \"nome\": \"GOIANÃO 2027 (EXEMPLO)\", \"criado_em\": \"2026-11-25T23:41:30.214Z\", \"membros\": {\"p1\": \"aprovado\", \"p2\": \"aprovado\", \"p3\": \"aprovado\", \"p4\": \"aprovado\", \"p5\": \"aprovado\", \"p6\": \"pendente\", \"p7\": \"pendente\", \"visitante\": \"aprovado\"}}, {\"id\": \"copa-verde-2026\", \"nome\": \"COPA VERDE 2026 (EXEMPLO)\", \"criado_em\": \"2026-09-21T23:41:30.214Z\", \"finalizada\": true, \"finalizada_em\": \"2026-10-21T23:41:30.214Z\", \"finalizada_por\": {\"id\": \"p1\", \"nome\": \"Marco Aurélio\"}, \"membros\": {\"p1\": \"aprovado\", \"p2\": \"aprovado\", \"p3\": \"aprovado\", \"p4\": \"aprovado\", \"p5\": \"aprovado\", \"p6\": \"aprovado\", \"p7\": \"aprovado\", \"p8\": \"aprovado\", \"p9\": \"aprovado\", \"p10\": \"aprovado\", \"visitante\": \"aprovado\"}}]", "palpitao_jogos": "[{\"id\":\"sj1\",\"rodada\":1,\"nomeRodada\":\"1º Turno\",\"fase\":\"\",\"mandante\":\"Atlético-GO\",\"visitante\":\"Vila Nova\",\"mandanteClubeId\":\"c1\",\"visitanteClubeId\":\"c2\",\"data\":\"2026-10-19\",\"hora\":\"19:00\",\"liberado\":false,\"resultadoMandante\":2,\"resultadoVisitante\":1,\"criado_em\":\"2026-09-21T23:41:30.214Z\"},{\"id\":\"sj2\",\"rodada\":2,\"nomeRodada\":\"\",\"fase\":\"\",\"mandante\":\"Novorizontino\",\"visitante\":\"Atlético-GO\",\"mandanteClubeId\":\"c3\",\"visitanteClubeId\":\"c1\",\"data\":\"2026-10-26\",\"hora\":\"19:00\",\"liberado\":false,\"resultadoMandante\":1,\"resultadoVisitante\":1,\"criado_em\":\"2026-09-21T23:41:30.214Z\"},{\"id\":\"sj3\",\"rodada\":3,\"nomeRodada\":\"\",\"fase\":\"\",\"mandante\":\"Atlético-GO\",\"visitante\":\"Coritiba\",\"mandanteClubeId\":\"c1\",\"visitanteClubeId\":\"c4\",\"data\":\"2026-11-02\",\"hora\":\"19:00\",\"liberado\":false,\"resultadoMandante\":3,\"resultadoVisitante\":0,\"criado_em\":\"2026-09-21T23:41:30.214Z\"},{\"id\":\"sj4\",\"rodada\":4,\"nomeRodada\":\"\",\"fase\":\"\",\"mandante\":\"Criciúma\",\"visitante\":\"Atlético-GO\",\"mandanteClubeId\":\"c5\",\"visitanteClubeId\":\"c1\",\"data\":\"2026-11-09\",\"hora\":\"19:00\",\"liberado\":false,\"resultadoMandante\":0,\"resultadoVisitante\":2,\"criado_em\":\"2026-09-21T23:41:30.214Z\"},{\"id\":\"sj5\",\"rodada\":5,\"nomeRodada\":\"\",\"fase\":\"\",\"mandante\":\"Atlético-GO\",\"visitante\":\"Avaí\",\"mandanteClubeId\":\"c1\",\"visitanteClubeId\":\"c6\",\"data\":\"2026-11-16\",\"hora\":\"19:00\",\"liberado\":false,\"resultadoMandante\":1,\"resultadoVisitante\":0,\"criado_em\":\"2026-09-21T23:41:30.214Z\"},{\"id\":\"sj6\",\"rodada\":6,\"nomeRodada\":\"\",\"fase\":\"\",\"mandante\":\"Operário-PR\",\"visitante\":\"Atlético-GO\",\"mandanteClubeId\":\"c7\",\"visitanteClubeId\":\"c1\",\"data\":\"2026-11-23\",\"hora\":\"19:00\",\"liberado\":false,\"resultadoMandante\":2,\"resultadoVisitante\":2,\"criado_em\":\"2026-09-21T23:41:30.214Z\"},{\"id\":\"sj7\",\"rodada\":7,\"nomeRodada\":\"\",\"fase\":\"\",\"mandante\":\"Atlético-GO\",\"visitante\":\"Ceará\",\"mandanteClubeId\":\"c1\",\"visitanteClubeId\":\"c8\",\"data\":\"2026-12-05\",\"hora\":\"20:30\",\"liberado\":true,\"resultadoMandante\":null,\"resultadoVisitante\":null,\"criado_em\":\"2026-09-21T23:41:30.214Z\"},{\"id\":\"sj8\",\"rodada\":8,\"nomeRodada\":\"\",\"fase\":\"\",\"mandante\":\"Vila Nova\",\"visitante\":\"Atlético-GO\",\"mandanteClubeId\":\"c2\",\"visitanteClubeId\":\"c1\",\"data\":\"2026-12-12\",\"hora\":\"19:00\",\"liberado\":false,\"resultadoMandante\":null,\"resultadoVisitante\":null,\"criado_em\":\"2026-09-21T23:41:30.214Z\"}]", "palpitao_clubes": "[{\"id\":\"c1\",\"nome\":\"Atlético-GO\",\"escudo_url\":\"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'100'%20height%3D'100'%3E%3Cpath%20d%3D'M10%208h80v46q0%2028-40%2040Q10%2082%2010%2054z'%20fill%3D'%23C0252B'%20stroke%3D'white'%20stroke-width%3D'4'%2F%3E%3Ctext%20x%3D'50'%20y%3D'58'%20font-size%3D'28'%20font-family%3D'Arial'%20font-weight%3D'bold'%20text-anchor%3D'middle'%20fill%3D'white'%3EACG%3C%2Ftext%3E%3C%2Fsvg%3E\",\"criado_em\":\"2026-09-11T23:41:30.214Z\"},{\"id\":\"c2\",\"nome\":\"Vila Nova\",\"escudo_url\":\"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'100'%20height%3D'100'%3E%3Cpath%20d%3D'M10%208h80v46q0%2028-40%2040Q10%2082%2010%2054z'%20fill%3D'%23B7000F'%20stroke%3D'white'%20stroke-width%3D'4'%2F%3E%3Ctext%20x%3D'50'%20y%3D'58'%20font-size%3D'28'%20font-family%3D'Arial'%20font-weight%3D'bold'%20text-anchor%3D'middle'%20fill%3D'white'%3EVIL%3C%2Ftext%3E%3C%2Fsvg%3E\",\"criado_em\":\"2026-09-11T23:41:30.214Z\"},{\"id\":\"c3\",\"nome\":\"Novorizontino\",\"escudo_url\":\"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'100'%20height%3D'100'%3E%3Cpath%20d%3D'M10%208h80v46q0%2028-40%2040Q10%2082%2010%2054z'%20fill%3D'%23D69E2E'%20stroke%3D'white'%20stroke-width%3D'4'%2F%3E%3Ctext%20x%3D'50'%20y%3D'58'%20font-size%3D'28'%20font-family%3D'Arial'%20font-weight%3D'bold'%20text-anchor%3D'middle'%20fill%3D'white'%3ENOV%3C%2Ftext%3E%3C%2Fsvg%3E\",\"criado_em\":\"2026-09-11T23:41:30.214Z\"},{\"id\":\"c4\",\"nome\":\"Coritiba\",\"escudo_url\":\"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'100'%20height%3D'100'%3E%3Cpath%20d%3D'M10%208h80v46q0%2028-40%2040Q10%2082%2010%2054z'%20fill%3D'%232F855A'%20stroke%3D'white'%20stroke-width%3D'4'%2F%3E%3Ctext%20x%3D'50'%20y%3D'58'%20font-size%3D'28'%20font-family%3D'Arial'%20font-weight%3D'bold'%20text-anchor%3D'middle'%20fill%3D'white'%3ECOR%3C%2Ftext%3E%3C%2Fsvg%3E\",\"criado_em\":\"2026-09-11T23:41:30.214Z\"},{\"id\":\"c5\",\"nome\":\"Criciúma\",\"escudo_url\":\"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'100'%20height%3D'100'%3E%3Cpath%20d%3D'M10%208h80v46q0%2028-40%2040Q10%2082%2010%2054z'%20fill%3D'%23B7791F'%20stroke%3D'white'%20stroke-width%3D'4'%2F%3E%3Ctext%20x%3D'50'%20y%3D'58'%20font-size%3D'28'%20font-family%3D'Arial'%20font-weight%3D'bold'%20text-anchor%3D'middle'%20fill%3D'white'%3ECRI%3C%2Ftext%3E%3C%2Fsvg%3E\",\"criado_em\":\"2026-09-11T23:41:30.214Z\"},{\"id\":\"c6\",\"nome\":\"Avaí\",\"escudo_url\":\"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'100'%20height%3D'100'%3E%3Cpath%20d%3D'M10%208h80v46q0%2028-40%2040Q10%2082%2010%2054z'%20fill%3D'%232B6CB0'%20stroke%3D'white'%20stroke-width%3D'4'%2F%3E%3Ctext%20x%3D'50'%20y%3D'58'%20font-size%3D'28'%20font-family%3D'Arial'%20font-weight%3D'bold'%20text-anchor%3D'middle'%20fill%3D'white'%3EAVA%3C%2Ftext%3E%3C%2Fsvg%3E\",\"criado_em\":\"2026-09-11T23:41:30.214Z\"},{\"id\":\"c7\",\"nome\":\"Operário-PR\",\"escudo_url\":\"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'100'%20height%3D'100'%3E%3Cpath%20d%3D'M10%208h80v46q0%2028-40%2040Q10%2082%2010%2054z'%20fill%3D'%234A5568'%20stroke%3D'white'%20stroke-width%3D'4'%2F%3E%3Ctext%20x%3D'50'%20y%3D'58'%20font-size%3D'28'%20font-family%3D'Arial'%20font-weight%3D'bold'%20text-anchor%3D'middle'%20fill%3D'white'%3EOPE%3C%2Ftext%3E%3C%2Fsvg%3E\",\"criado_em\":\"2026-09-11T23:41:30.214Z\"},{\"id\":\"c8\",\"nome\":\"Ceará\",\"escudo_url\":\"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'100'%20height%3D'100'%3E%3Cpath%20d%3D'M10%208h80v46q0%2028-40%2040Q10%2082%2010%2054z'%20fill%3D'%234A5568'%20stroke%3D'white'%20stroke-width%3D'4'%2F%3E%3Ctext%20x%3D'50'%20y%3D'58'%20font-size%3D'28'%20font-family%3D'Arial'%20font-weight%3D'bold'%20text-anchor%3D'middle'%20fill%3D'white'%3ECEA%3C%2Ftext%3E%3C%2Fsvg%3E\",\"criado_em\":\"2026-09-11T23:41:30.214Z\"}]", "palpitao_palpites": "[{\"id\":\"ssj11\",\"participanteId\":\"p1\",\"jogoId\":\"sj1\",\"placarMandante\":0,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj12\",\"participanteId\":\"p2\",\"jogoId\":\"sj1\",\"placarMandante\":0,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj13\",\"participanteId\":\"p3\",\"jogoId\":\"sj1\",\"placarMandante\":1,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj14\",\"participanteId\":\"p4\",\"jogoId\":\"sj1\",\"placarMandante\":2,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj15\",\"participanteId\":\"p5\",\"jogoId\":\"sj1\",\"placarMandante\":2,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj16\",\"participanteId\":\"p6\",\"jogoId\":\"sj1\",\"placarMandante\":2,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj17\",\"participanteId\":\"p7\",\"jogoId\":\"sj1\",\"placarMandante\":0,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj18\",\"participanteId\":\"p8\",\"jogoId\":\"sj1\",\"placarMandante\":0,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj19\",\"participanteId\":\"p9\",\"jogoId\":\"sj1\",\"placarMandante\":2,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj110\",\"participanteId\":\"p10\",\"jogoId\":\"sj1\",\"placarMandante\":2,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj111\",\"participanteId\":\"p11\",\"jogoId\":\"sj1\",\"placarMandante\":1,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj112\",\"participanteId\":\"p12\",\"jogoId\":\"sj1\",\"placarMandante\":2,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj113\",\"participanteId\":\"p13\",\"jogoId\":\"sj1\",\"placarMandante\":1,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj21\",\"participanteId\":\"p1\",\"jogoId\":\"sj2\",\"placarMandante\":1,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj22\",\"participanteId\":\"p2\",\"jogoId\":\"sj2\",\"placarMandante\":0,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj23\",\"participanteId\":\"p3\",\"jogoId\":\"sj2\",\"placarMandante\":2,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj24\",\"participanteId\":\"p4\",\"jogoId\":\"sj2\",\"placarMandante\":0,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj25\",\"participanteId\":\"p5\",\"jogoId\":\"sj2\",\"placarMandante\":2,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj26\",\"participanteId\":\"p6\",\"jogoId\":\"sj2\",\"placarMandante\":1,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj27\",\"participanteId\":\"p7\",\"jogoId\":\"sj2\",\"placarMandante\":1,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj28\",\"participanteId\":\"p8\",\"jogoId\":\"sj2\",\"placarMandante\":0,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj29\",\"participanteId\":\"p9\",\"jogoId\":\"sj2\",\"placarMandante\":3,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj210\",\"participanteId\":\"p10\",\"jogoId\":\"sj2\",\"placarMandante\":2,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj212\",\"participanteId\":\"p12\",\"jogoId\":\"sj2\",\"placarMandante\":0,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj213\",\"participanteId\":\"p13\",\"jogoId\":\"sj2\",\"placarMandante\":1,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj31\",\"participanteId\":\"p1\",\"jogoId\":\"sj3\",\"placarMandante\":1,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj32\",\"participanteId\":\"p2\",\"jogoId\":\"sj3\",\"placarMandante\":3,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj33\",\"participanteId\":\"p3\",\"jogoId\":\"sj3\",\"placarMandante\":3,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj34\",\"participanteId\":\"p4\",\"jogoId\":\"sj3\",\"placarMandante\":1,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj35\",\"participanteId\":\"p5\",\"jogoId\":\"sj3\",\"placarMandante\":2,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj36\",\"participanteId\":\"p6\",\"jogoId\":\"sj3\",\"placarMandante\":3,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj37\",\"participanteId\":\"p7\",\"jogoId\":\"sj3\",\"placarMandante\":3,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj39\",\"participanteId\":\"p9\",\"jogoId\":\"sj3\",\"placarMandante\":3,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj310\",\"participanteId\":\"p10\",\"jogoId\":\"sj3\",\"placarMandante\":3,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj311\",\"participanteId\":\"p11\",\"jogoId\":\"sj3\",\"placarMandante\":3,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj312\",\"participanteId\":\"p12\",\"jogoId\":\"sj3\",\"placarMandante\":0,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj313\",\"participanteId\":\"p13\",\"jogoId\":\"sj3\",\"placarMandante\":3,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj314\",\"participanteId\":\"p14\",\"jogoId\":\"sj3\",\"placarMandante\":3,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj41\",\"participanteId\":\"p1\",\"jogoId\":\"sj4\",\"placarMandante\":0,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj42\",\"participanteId\":\"p2\",\"jogoId\":\"sj4\",\"placarMandante\":0,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj43\",\"participanteId\":\"p3\",\"jogoId\":\"sj4\",\"placarMandante\":0,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj44\",\"participanteId\":\"p4\",\"jogoId\":\"sj4\",\"placarMandante\":0,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj45\",\"participanteId\":\"p5\",\"jogoId\":\"sj4\",\"placarMandante\":1,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj46\",\"participanteId\":\"p6\",\"jogoId\":\"sj4\",\"placarMandante\":1,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj48\",\"participanteId\":\"p8\",\"jogoId\":\"sj4\",\"placarMandante\":0,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj410\",\"participanteId\":\"p10\",\"jogoId\":\"sj4\",\"placarMandante\":0,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj412\",\"participanteId\":\"p12\",\"jogoId\":\"sj4\",\"placarMandante\":1,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj413\",\"participanteId\":\"p13\",\"jogoId\":\"sj4\",\"placarMandante\":1,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj414\",\"participanteId\":\"p14\",\"jogoId\":\"sj4\",\"placarMandante\":1,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj51\",\"participanteId\":\"p1\",\"jogoId\":\"sj5\",\"placarMandante\":3,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj52\",\"participanteId\":\"p2\",\"jogoId\":\"sj5\",\"placarMandante\":2,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj53\",\"participanteId\":\"p3\",\"jogoId\":\"sj5\",\"placarMandante\":3,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj54\",\"participanteId\":\"p4\",\"jogoId\":\"sj5\",\"placarMandante\":0,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj55\",\"participanteId\":\"p5\",\"jogoId\":\"sj5\",\"placarMandante\":1,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj56\",\"participanteId\":\"p6\",\"jogoId\":\"sj5\",\"placarMandante\":1,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj57\",\"participanteId\":\"p7\",\"jogoId\":\"sj5\",\"placarMandante\":1,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj58\",\"participanteId\":\"p8\",\"jogoId\":\"sj5\",\"placarMandante\":3,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj59\",\"participanteId\":\"p9\",\"jogoId\":\"sj5\",\"placarMandante\":0,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj510\",\"participanteId\":\"p10\",\"jogoId\":\"sj5\",\"placarMandante\":1,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj512\",\"participanteId\":\"p12\",\"jogoId\":\"sj5\",\"placarMandante\":0,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj513\",\"participanteId\":\"p13\",\"jogoId\":\"sj5\",\"placarMandante\":0,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj514\",\"participanteId\":\"p14\",\"jogoId\":\"sj5\",\"placarMandante\":2,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj61\",\"participanteId\":\"p1\",\"jogoId\":\"sj6\",\"placarMandante\":2,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj62\",\"participanteId\":\"p2\",\"jogoId\":\"sj6\",\"placarMandante\":3,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj63\",\"participanteId\":\"p3\",\"jogoId\":\"sj6\",\"placarMandante\":2,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj64\",\"participanteId\":\"p4\",\"jogoId\":\"sj6\",\"placarMandante\":2,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj65\",\"participanteId\":\"p5\",\"jogoId\":\"sj6\",\"placarMandante\":1,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj67\",\"participanteId\":\"p7\",\"jogoId\":\"sj6\",\"placarMandante\":2,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj68\",\"participanteId\":\"p8\",\"jogoId\":\"sj6\",\"placarMandante\":0,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj610\",\"participanteId\":\"p10\",\"jogoId\":\"sj6\",\"placarMandante\":3,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj611\",\"participanteId\":\"p11\",\"jogoId\":\"sj6\",\"placarMandante\":2,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj612\",\"participanteId\":\"p12\",\"jogoId\":\"sj6\",\"placarMandante\":2,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj613\",\"participanteId\":\"p13\",\"jogoId\":\"sj6\",\"placarMandante\":0,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj614\",\"participanteId\":\"p14\",\"jogoId\":\"sj6\",\"placarMandante\":1,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj71\",\"participanteId\":\"p1\",\"jogoId\":\"sj7\",\"placarMandante\":0,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj72\",\"participanteId\":\"p2\",\"jogoId\":\"sj7\",\"placarMandante\":2,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj73\",\"participanteId\":\"p3\",\"jogoId\":\"sj7\",\"placarMandante\":1,\"placarVisitante\":0,\"inbox\":true,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj74\",\"participanteId\":\"p4\",\"jogoId\":\"sj7\",\"placarMandante\":3,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj75\",\"participanteId\":\"p5\",\"jogoId\":\"sj7\",\"placarMandante\":0,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj76\",\"participanteId\":\"p6\",\"jogoId\":\"sj7\",\"placarMandante\":1,\"placarVisitante\":1,\"inbox\":true,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj77\",\"participanteId\":\"p7\",\"jogoId\":\"sj7\",\"placarMandante\":0,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj78\",\"participanteId\":\"p8\",\"jogoId\":\"sj7\",\"placarMandante\":2,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj79\",\"participanteId\":\"p9\",\"jogoId\":\"sj7\",\"placarMandante\":0,\"placarVisitante\":0,\"inbox\":true,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj710\",\"participanteId\":\"p10\",\"jogoId\":\"sj7\",\"placarMandante\":3,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj711\",\"participanteId\":\"p11\",\"jogoId\":\"sj7\",\"placarMandante\":1,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj712\",\"participanteId\":\"p12\",\"jogoId\":\"sj7\",\"placarMandante\":1,\"placarVisitante\":0,\"inbox\":true,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj713\",\"participanteId\":\"p13\",\"jogoId\":\"sj7\",\"placarMandante\":1,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj714\",\"participanteId\":\"p14\",\"jogoId\":\"sj7\",\"placarMandante\":1,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj81\",\"participanteId\":\"p1\",\"jogoId\":\"sj8\",\"placarMandante\":2,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj82\",\"participanteId\":\"p2\",\"jogoId\":\"sj8\",\"placarMandante\":1,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj83\",\"participanteId\":\"p3\",\"jogoId\":\"sj8\",\"placarMandante\":1,\"placarVisitante\":0,\"inbox\":true,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj84\",\"participanteId\":\"p4\",\"jogoId\":\"sj8\",\"placarMandante\":2,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj85\",\"participanteId\":\"p5\",\"jogoId\":\"sj8\",\"placarMandante\":1,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj86\",\"participanteId\":\"p6\",\"jogoId\":\"sj8\",\"placarMandante\":1,\"placarVisitante\":0,\"inbox\":true,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj87\",\"participanteId\":\"p7\",\"jogoId\":\"sj8\",\"placarMandante\":1,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj88\",\"participanteId\":\"p8\",\"jogoId\":\"sj8\",\"placarMandante\":1,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj89\",\"participanteId\":\"p9\",\"jogoId\":\"sj8\",\"placarMandante\":3,\"placarVisitante\":2,\"inbox\":true,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj810\",\"participanteId\":\"p10\",\"jogoId\":\"sj8\",\"placarMandante\":1,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj811\",\"participanteId\":\"p11\",\"jogoId\":\"sj8\",\"placarMandante\":3,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj812\",\"participanteId\":\"p12\",\"jogoId\":\"sj8\",\"placarMandante\":0,\"placarVisitante\":0,\"inbox\":true,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj813\",\"participanteId\":\"p13\",\"jogoId\":\"sj8\",\"placarMandante\":1,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"ssj814\",\"participanteId\":\"p14\",\"jogoId\":\"sj8\",\"placarMandante\":1,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"}]", "palpitao_jogos__copa-verde-2026": "[{\"id\":\"vj1\",\"rodada\":1,\"nomeRodada\":\"1º Turno\",\"fase\":\"\",\"mandante\":\"Atlético-GO\",\"visitante\":\"Novorizontino\",\"mandanteClubeId\":\"c1\",\"visitanteClubeId\":\"c3\",\"data\":\"2026-10-01\",\"hora\":\"19:00\",\"liberado\":true,\"resultadoMandante\":2,\"resultadoVisitante\":0,\"criado_em\":\"2026-09-21T23:41:30.214Z\"},{\"id\":\"vj2\",\"rodada\":2,\"nomeRodada\":\"\",\"fase\":\"\",\"mandante\":\"Coritiba\",\"visitante\":\"Atlético-GO\",\"mandanteClubeId\":\"c4\",\"visitanteClubeId\":\"c1\",\"data\":\"2026-10-08\",\"hora\":\"19:00\",\"liberado\":true,\"resultadoMandante\":0,\"resultadoVisitante\":1,\"criado_em\":\"2026-09-21T23:41:30.214Z\"},{\"id\":\"vj3\",\"rodada\":3,\"nomeRodada\":\"\",\"fase\":\"\",\"mandante\":\"Atlético-GO\",\"visitante\":\"Vila Nova\",\"mandanteClubeId\":\"c1\",\"visitanteClubeId\":\"c2\",\"data\":\"2026-10-15\",\"hora\":\"19:00\",\"liberado\":true,\"resultadoMandante\":3,\"resultadoVisitante\":2,\"criado_em\":\"2026-09-21T23:41:30.214Z\"}]", "palpitao_clubes__copa-verde-2026": "[{\"id\":\"c1\",\"nome\":\"Atlético-GO\",\"escudo_url\":\"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'100'%20height%3D'100'%3E%3Cpath%20d%3D'M10%208h80v46q0%2028-40%2040Q10%2082%2010%2054z'%20fill%3D'%23C0252B'%20stroke%3D'white'%20stroke-width%3D'4'%2F%3E%3Ctext%20x%3D'50'%20y%3D'58'%20font-size%3D'28'%20font-family%3D'Arial'%20font-weight%3D'bold'%20text-anchor%3D'middle'%20fill%3D'white'%3EACG%3C%2Ftext%3E%3C%2Fsvg%3E\",\"criado_em\":\"2026-09-11T23:41:30.214Z\"},{\"id\":\"c2\",\"nome\":\"Vila Nova\",\"escudo_url\":\"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'100'%20height%3D'100'%3E%3Cpath%20d%3D'M10%208h80v46q0%2028-40%2040Q10%2082%2010%2054z'%20fill%3D'%23B7000F'%20stroke%3D'white'%20stroke-width%3D'4'%2F%3E%3Ctext%20x%3D'50'%20y%3D'58'%20font-size%3D'28'%20font-family%3D'Arial'%20font-weight%3D'bold'%20text-anchor%3D'middle'%20fill%3D'white'%3EVIL%3C%2Ftext%3E%3C%2Fsvg%3E\",\"criado_em\":\"2026-09-11T23:41:30.214Z\"},{\"id\":\"c3\",\"nome\":\"Novorizontino\",\"escudo_url\":\"data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'100'%20height%3D'100'%3E%3Cpath%20d%3D'M10%208h80v46q0%2028-40%2040Q10%2082%2010%2054z'%20fill%3D'%23D69E2E'%20stroke%3D'white'%20stroke-width%3D'4'%2F%3E%3Ctext%20x%3D'50'%20y%3D'58'%20font-size%3D'28'%20font-family%3D'Arial'%20font-weight%3D'bold'%20text-anchor%3D'middle'%20fill%3D'white'%3ENOV%3C%2Ftext%3E%3C%2Fsvg%3E\",\"criado_em\":\"2026-09-11T23:41:30.214Z\"}]", "palpitao_palpites__copa-verde-2026": "[{\"id\":\"vvj11\",\"participanteId\":\"p1\",\"jogoId\":\"vj1\",\"placarMandante\":2,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj12\",\"participanteId\":\"p2\",\"jogoId\":\"vj1\",\"placarMandante\":0,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj13\",\"participanteId\":\"p3\",\"jogoId\":\"vj1\",\"placarMandante\":2,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj15\",\"participanteId\":\"p5\",\"jogoId\":\"vj1\",\"placarMandante\":2,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj16\",\"participanteId\":\"p6\",\"jogoId\":\"vj1\",\"placarMandante\":2,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj17\",\"participanteId\":\"p7\",\"jogoId\":\"vj1\",\"placarMandante\":2,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj18\",\"participanteId\":\"p8\",\"jogoId\":\"vj1\",\"placarMandante\":2,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj19\",\"participanteId\":\"p9\",\"jogoId\":\"vj1\",\"placarMandante\":2,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj110\",\"participanteId\":\"p10\",\"jogoId\":\"vj1\",\"placarMandante\":2,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj21\",\"participanteId\":\"p1\",\"jogoId\":\"vj2\",\"placarMandante\":0,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj22\",\"participanteId\":\"p2\",\"jogoId\":\"vj2\",\"placarMandante\":2,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj23\",\"participanteId\":\"p3\",\"jogoId\":\"vj2\",\"placarMandante\":2,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj24\",\"participanteId\":\"p4\",\"jogoId\":\"vj2\",\"placarMandante\":1,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj25\",\"participanteId\":\"p5\",\"jogoId\":\"vj2\",\"placarMandante\":3,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj26\",\"participanteId\":\"p6\",\"jogoId\":\"vj2\",\"placarMandante\":0,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj27\",\"participanteId\":\"p7\",\"jogoId\":\"vj2\",\"placarMandante\":0,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj28\",\"participanteId\":\"p8\",\"jogoId\":\"vj2\",\"placarMandante\":0,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj29\",\"participanteId\":\"p9\",\"jogoId\":\"vj2\",\"placarMandante\":0,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj210\",\"participanteId\":\"p10\",\"jogoId\":\"vj2\",\"placarMandante\":0,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj31\",\"participanteId\":\"p1\",\"jogoId\":\"vj3\",\"placarMandante\":1,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj32\",\"participanteId\":\"p2\",\"jogoId\":\"vj3\",\"placarMandante\":2,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj33\",\"participanteId\":\"p3\",\"jogoId\":\"vj3\",\"placarMandante\":2,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj34\",\"participanteId\":\"p4\",\"jogoId\":\"vj3\",\"placarMandante\":3,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj35\",\"participanteId\":\"p5\",\"jogoId\":\"vj3\",\"placarMandante\":3,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj36\",\"participanteId\":\"p6\",\"jogoId\":\"vj3\",\"placarMandante\":2,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj37\",\"participanteId\":\"p7\",\"jogoId\":\"vj3\",\"placarMandante\":3,\"placarVisitante\":0,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj38\",\"participanteId\":\"p8\",\"jogoId\":\"vj3\",\"placarMandante\":2,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj39\",\"participanteId\":\"p9\",\"jogoId\":\"vj3\",\"placarMandante\":3,\"placarVisitante\":2,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"},{\"id\":\"vvj310\",\"participanteId\":\"p10\",\"jogoId\":\"vj3\",\"placarMandante\":0,\"placarVisitante\":1,\"inbox\":false,\"atualizadoEm\":\"2026-11-29T23:41:30.214Z\"}]", "palpitao_chat": "[{\"id\":\"m1\",\"autorId\":\"p3\",\"autor\":\"João Pedro\",\"texto\":\"Bora Dragão! Hoje é vitória!\",\"ts\":\"2026-11-30T16:29:30.214Z\"},{\"id\":\"m2\",\"autorId\":\"p6\",\"autor\":\"Dona Lourdes\",\"texto\":\"Já postei meu palpite: 2 x 0 ⚽\",\"ts\":\"2026-11-30T18:53:30.214Z\"},{\"id\":\"m3\",\"autorId\":\"p4\",\"autor\":\"Maria Clara\",\"texto\":\"Quem vai cravar essa rodada?\",\"ts\":\"2026-11-30T21:17:30.214Z\"}]", "palpitao_recados": "[{\"id\":\"r1\",\"autorId\":\"p5\",\"autor\":\"Carlos Eduardo\",\"nota\":5,\"texto\":\"App muito fácil de usar, adorei o Hall da Fama!\",\"ts\":\"2026-11-27T23:41:30.214Z\",\"status\":\"aprovado\"},{\"id\":\"r2\",\"autorId\":\"p7\",\"autor\":\"Seu Antônio\",\"nota\":4,\"texto\":\"Melhor bolão que já participei.\",\"ts\":\"2026-11-28T23:41:30.214Z\",\"status\":\"aprovado\"},{\"id\":\"r3\",\"autorId\":\"p9\",\"autor\":\"Lucas Gabriel\",\"nota\":5,\"texto\":\"Show! Quero mais competições.\",\"ts\":\"2026-11-30T11:41:30.214Z\",\"status\":\"pendente\"}]"};
+let MODO_VISITANTE = false;
+let VISITANTE_AVISO = () => {};
+function visitanteDados() {
+  const d = { ...VISITANTE_DADOS };
+  // desloca as datas dos jogos para que a rodada "aberta" fique sempre no futuro próximo
+  const dia = 86400000;
+  const base = new Date("2026-12-05T12:00:00").getTime();
+  const alvo = new Date(); alvo.setHours(12, 0, 0, 0);
+  const desloc = Math.round((alvo.getTime() + dia - base) / dia);
+  Object.keys(d).forEach((k) => {
+    if (!k.startsWith("palpitao_jogos")) return;
+    try {
+      const l = JSON.parse(d[k]);
+      if (k.includes("copa-verde")) return;
+      l.forEach((j) => { if (j.data) { const t = new Date(j.data + "T12:00:00"); t.setDate(t.getDate() + desloc); j.data = t.toISOString().slice(0, 10); } });
+      d[k] = JSON.stringify(l);
+    } catch (e) { /* ignora */ }
+  });
+  return d;
+}
+let _visDados = null;
+async function storageGet(k) {
+  if (MODO_VISITANTE) {
+    if (!_visDados) _visDados = visitanteDados();
+    return k in _visDados ? { key: k, value: _visDados[k] } : null;
+  }
+  return _storageGet(k);
+}
+async function storageSet(k, v) {
+  if (MODO_VISITANTE) { VISITANTE_AVISO(); throw new Error("Modo visitante: somente visualização."); }
+  return _storageSet(k, v);
+}
+
 
 const MAX_PARTICIPANTES = 100;
 // Competição "original" (Série B 2026): continua usando as chaves antigas do banco, então nenhum dado precisa ser movido.
@@ -412,6 +447,10 @@ export default function PalpitaoApp() {
   const [excluirErro, setExcluirErro] = useState("");
 
   const [confirmarReset, setConfirmarReset] = useState(false);
+  const [resetTexto, setResetTexto] = useState("");
+  const [confirmarExcluirCad, setConfirmarExcluirCad] = useState(false);
+  const [excluirCadTexto, setExcluirCadTexto] = useState("");
+  const [excluindoCad, setExcluindoCad] = useState(false);
   const [loadingReset, setLoadingReset] = useState(false);
   const [resetErro, setResetErro] = useState("");
   const [promoverMsg, setPromoverMsg] = useState("");
@@ -502,6 +541,8 @@ export default function PalpitaoApp() {
   const [mostrarSenhaLogin, setMostrarSenhaLogin] = useState(false);
   const [loginMsg, setLoginMsg] = useState("");
   const [loginSucessoMsg, setLoginSucessoMsg] = useState("");
+  const [ehVisitante, setEhVisitante] = useState(false);
+  const [visAviso, setVisAviso] = useState(0);
   const [loadingLogin, setLoadingLogin] = useState(false);
 
   const [nome, setNome] = useState("");
@@ -671,13 +712,20 @@ export default function PalpitaoApp() {
       registrarLog("POST", "/cadastro", 400, body);
       return { status: 400, body };
     }
-    if (bancoRef.current.length >= MAX_PARTICIPANTES) {
-      const body = { erro: "Vagas esgotadas! O BOLÃO DO DRAGÃO já tem 100 participantes." };
-      registrarLog("POST", "/cadastro", 409, body);
-      return { status: 409, body };
+    if (!foto) {
+      const body = { erro: "A foto é obrigatória. Toque em TIRAR FOTO." };
+      registrarLog("POST", "/cadastro", 400, body);
+      return { status: 400, body };
     }
+    if (String(celular || "").replace(/\D/g, "").length < 10) {
+      const body = { erro: "O celular é obrigatório. Informe o número com DDD." };
+      registrarLog("POST", "/cadastro", 400, body);
+      return { status: 400, body };
+    }
+    // O limite de 100 participantes vale POR COMPETIÇÃO (veja apiSolicitarEntrada e apiAprovarParticipante).
+    // A conta (cadastro) em si não tem limite: quando uma competição termina, o grupo recomeça do zero na seguinte.
     const jaExiste = bancoRef.current.some(
-      (p) => p.nome.trim().toLowerCase() === nome.trim().toLowerCase()
+      (p) => !p.excluido && p.nome.trim().toLowerCase() === nome.trim().toLowerCase()
     );
     if (jaExiste) {
       const body = { erro: "Já existe um cadastro com esse nome." };
@@ -715,7 +763,7 @@ export default function PalpitaoApp() {
     await delay(550);
     bancoRef.current = (await carregarParticipantes()) ?? bancoRef.current; // busca o estado mais atual salvo
     const alvo = (contato || "").trim().toLowerCase();
-    const participante = bancoRef.current.find((p) => p.nome.trim().toLowerCase() === alvo);
+    const participante = bancoRef.current.find((p) => !p.excluido && p.nome.trim().toLowerCase() === alvo);
     if (!participante) {
       const body = { erro: "USUÁRIO/SENHA NÃO CONFERE", redirecionarParaCadastro: true };
       registrarLog("POST", "/login", 404, body);
@@ -1397,6 +1445,8 @@ export default function PalpitaoApp() {
     }
     const compId = compAtivaRef.current;
     if (!compId) return { status: 400, body: { erro: "Nenhuma competição selecionada." } };
+    // proteção: nem o Administrador exclui participantes de uma competição encerrada (isso apagaria palpites e alteraria a classificação final)
+    if (competicoesRef.current.find((c) => c.id === compId)?.finalizada) return { status: 409, body: { erro: "BOLÃO ENCERRADO — para excluir participantes, o Administrador precisa antes reabrir a competição (REVERTER finalização). Gere o PDF do Bolão e faça o Exportar antes, para guardar a classificação final." } };
     const lista = (await carregarParticipantes()) ?? bancoRef.current;
     if (participanteId === idDoDono(lista)) {
       return { status: 403, body: { erro: "O Administrador não pode ser excluído." } };
@@ -1435,12 +1485,59 @@ export default function PalpitaoApp() {
       registrarLog("DELETE", `/participantes/${participanteId}`, 403, body);
       return { status: 403, body };
     }
+    {
+      const enc = (competicoesRef.current || []).filter((c) => c.finalizada && c.membros && c.membros[participanteId]).map((c) => c.nome);
+      if (enc.length) {
+        const body = { erro: `Esta conta participa de competição encerrada (${enc.join(", ")}). Excluir a conta apagaria a pessoa da classificação final. Reabra a competição antes, se for mesmo necessário.` };
+        registrarLog("DELETE", `/participantes/${participanteId}`, 409, body);
+        return { status: 409, body };
+      }
+    }
     bancoRef.current = bancoRef.current.filter((p) => p.id !== participanteId);
     await salvarParticipantes(bancoRef.current);
     setUsers([...bancoRef.current]);
     await mutarCompeticoes((cs) => cs.map((c) => { const m = { ...c.membros }; delete m[participanteId]; return { ...c, membros: m }; }));
     invalidarTelasDerivadas(); // participante removido: sai de Pontuação, Classificação, Desempenho e Palpites de Todos
     registrarLog("DELETE", `/participantes/${participanteId}`, 200, { participanteId });
+    return { status: 200, body: { ok: true } };
+  }
+
+  // EXCLUIR CADASTRO (arquivamento): a pessoa sai do app (login, senha, celular, e-mail e foto são apagados),
+  // mas o NOME e a participação nas competições ENCERRADAS continuam, para não alterar classificações já fechadas.
+  // Nas competições ainda abertas a pessoa sai e os palpites dela são apagados.
+  async function apiExcluirCadastro(tok, participanteId) {
+    await delay(500);
+    const payload = lerToken(tok);
+    if (!payload) return { status: 401, body: { erro: "Token inválido ou ausente." } };
+    const alvoId = participanteId || payload.id;
+    const lista = (await carregarParticipantes()) ?? bancoRef.current;
+    if (alvoId !== payload.id && payload.id !== idDoDono(lista)) return { status: 403, body: { erro: "Só a própria pessoa ou o Administrador pode excluir um cadastro." } };
+    if (alvoId === idDoDono(lista)) return { status: 403, body: { erro: "O cadastro do Administrador não pode ser excluído." } };
+    const idx = lista.findIndex((p) => p.id === alvoId && !p.excluido);
+    if (idx === -1) return { status: 404, body: { erro: "Cadastro não encontrado." } };
+    const comps = (await carregarCompeticoes()) ?? competicoesRef.current;
+    // 1) apaga os palpites da pessoa nas competições ABERTAS em que ela participa (as encerradas não são tocadas)
+    for (const c of comps) {
+      if (c.finalizada || !(c.membros && c.membros[alvoId])) continue;
+      const pl = await lerListaChave(chavePalpitesDe(c.id));
+      if (pl === null) return { status: 500, body: { erro: "Não foi possível ler os dados agora. Nada foi alterado. Tente de novo." } };
+      await storageSet(chavePalpitesDe(c.id), JSON.stringify(pl.filter((x) => x.participanteId !== alvoId)));
+    }
+    // 2) sai das competições abertas; mantém a participação nas encerradas
+    await mutarCompeticoes((cs) => cs.map((c) => {
+      if (c.finalizada || !(c.membros && c.membros[alvoId])) return c;
+      const m = { ...c.membros }; delete m[alvoId];
+      return { ...c, membros: m };
+    }));
+    const ativa = competicoesRef.current.find((c) => c.id === compAtivaRef.current);
+    if (ativa && !ativa.finalizada) palpitesRef.current = palpitesRef.current.filter((x) => x.participanteId !== alvoId);
+    // 3) arquiva o cadastro: some o acesso e os dados pessoais, fica só o nome
+    lista[idx] = { ...lista[idx], excluido: true, excluido_em: new Date().toISOString(), senha_hash: "", celular: "", email: "", foto_url: "", is_admin: false };
+    bancoRef.current = lista;
+    await salvarParticipantes(lista);
+    setUsers([...lista]);
+    invalidarTelasDerivadas();
+    registrarLog("DELETE", `/participantes/${alvoId}/cadastro`, 200, { participanteId: alvoId, arquivado: true });
     return { status: 200, body: { ok: true } };
   }
 
@@ -1585,6 +1682,16 @@ export default function PalpitaoApp() {
       return { status: 403, body };
     }
     const compId = compAtivaRef.current;
+    {
+      const comps0 = (await carregarCompeticoes()) ?? competicoesRef.current;
+      const c0 = comps0.find((c) => c.id === compId);
+      const aprovados0 = c0 ? Object.values(c0.membros || {}).filter((v) => v === "aprovado").length : 0;
+      if (c0 && c0.membros?.[participanteId] !== "aprovado" && aprovados0 >= MAX_PARTICIPANTES) {
+        const body = { erro: `Vagas esgotadas! ${c0.nome} já tem ${MAX_PARTICIPANTES} participantes.` };
+        registrarLog("PUT", `/participantes/${participanteId}/aprovar`, 409, body);
+        return { status: 409, body };
+      }
+    }
     await mutarCompeticoes((cs) => cs.map((c) => (c.id === compId ? { ...c, membros: { ...c.membros, [participanteId]: "aprovado" } } : c)));
     invalidarTelasDerivadas();
     registrarLog("PUT", `/participantes/${participanteId}/aprovar`, 200, { participanteId, competicao: compId });
@@ -1601,6 +1708,7 @@ export default function PalpitaoApp() {
       return { status: 403, body };
     }
     const compId = compAtivaRef.current;
+    if (competicoesRef.current.find((c) => c.id === compId)?.finalizada) return { status: 409, body: { erro: "BOLÃO ENCERRADO — para excluir participantes, o Administrador precisa antes reabrir a competição (REVERTER finalização). Gere o PDF do Bolão e faça o Exportar antes, para guardar a classificação final." } };
     await mutarCompeticoes((cs) => cs.map((c) => {
       if (c.id !== compId) return c;
       const m = { ...c.membros }; delete m[participanteId];
@@ -1692,6 +1800,14 @@ export default function PalpitaoApp() {
     await delay(300);
     const payload = lerToken(tok);
     if (!payload) return { status: 401, body: { erro: "Token inválido ou ausente." } };
+    {
+      const comps0 = (await carregarCompeticoes()) ?? competicoesRef.current;
+      const c0 = comps0.find((c) => c.id === id);
+      const aprovados0 = c0 ? Object.values(c0.membros || {}).filter((v) => v === "aprovado").length : 0;
+      if (c0 && !c0.membros?.[payload.id] && aprovados0 >= MAX_PARTICIPANTES) {
+        return { status: 409, body: { erro: `Vagas esgotadas! ${c0.nome} já tem ${MAX_PARTICIPANTES} participantes.` } };
+      }
+    }
     await mutarCompeticoes((cs) => cs.map((c) => (
       c.id === id && !c.membros[payload.id] ? { ...c, membros: { ...c.membros, [payload.id]: "pendente" } } : c
     )));
@@ -2729,10 +2845,12 @@ export default function PalpitaoApp() {
   async function handleCadastro(e) {
     e.preventDefault();
     setCadastroErro("");
+    if (!foto) { setCadastroErro("A foto é obrigatória. Toque em TIRAR FOTO."); return; }
     if (!nome.trim() || !senha) {
       setCadastroErro("Preencha nome e senha.");
       return;
     }
+    if (celular.replace(/\D/g, "").length < 10) { setCadastroErro("O celular é obrigatório. Informe o número com DDD."); return; }
     if (senha !== confirmarSenha) { setCadastroErro("As senhas não coincidem."); return; }
 
     setLoadingCadastro(true);
@@ -3112,6 +3230,26 @@ export default function PalpitaoApp() {
     }
   }
 
+  async function handleExcluirCadastro() {
+    setPerfilErro("");
+    setExcluindoCad(true);
+    try {
+      const res = await apiExcluirCadastro(token, currentUser.id);
+      if (res.status === 200) {
+        handleLogout();
+        setLoginSucessoMsg("Seu cadastro foi excluído. Seu nome continua apenas nas classificações das competições já encerradas.");
+      } else {
+        setPerfilErro(res.body.erro);
+      }
+    } catch (err) {
+      setPerfilErro("Erro inesperado ao excluir: " + err.message);
+    } finally {
+      setExcluindoCad(false);
+      setConfirmarExcluirCad(false);
+      setExcluirCadTexto("");
+    }
+  }
+
   async function handleResetGeral() {
     setResetErro("");
     setLoadingReset(true);
@@ -3127,6 +3265,7 @@ export default function PalpitaoApp() {
     } finally {
       setLoadingReset(false);
       setConfirmarReset(false);
+      setResetTexto("");
     }
   }
 
@@ -3207,6 +3346,7 @@ export default function PalpitaoApp() {
   }
 
   async function handleSalvarPalpite(jogoId) {
+    if (MODO_VISITANTE) { VISITANTE_AVISO(); return; }
     setPalpiteErro("");
     const par = placaresForm[jogoId] || {};
     setSalvandoJogoId(jogoId);
@@ -3300,7 +3440,52 @@ export default function PalpitaoApp() {
     }
   }
 
+  async function handleEntrarVisitante() {
+    setLoginMsg("");
+    setLoadingLogin(true);
+    try {
+      MODO_VISITANTE = true;
+      _visDados = null;
+      VISITANTE_AVISO = () => setVisAviso(Date.now());
+      const parts = await carregarParticipantes();
+      const v = (parts || []).find((p) => p.id === "visitante");
+      setEhVisitante(true);
+      setCurrentUser(v);
+      setToken(gerarToken({ id: "visitante" }));
+      await irParaCompeticoes();
+    } catch (err) {
+      MODO_VISITANTE = false;
+      setEhVisitante(false);
+      setLoginMsg("Não foi possível abrir o modo visitante: " + err.message);
+    } finally {
+      setLoadingLogin(false);
+    }
+  }
+
+  function handleSairVisitante(ircadastro) {
+    // recarrega a página: descarta os dados de exemplo e volta ao app real
+    try { if (ircadastro) sessionStorage.setItem("bolao_ir_cadastro", "1"); } catch (e) { /* ignora */ }
+    window.location.reload();
+  }
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem("bolao_ir_cadastro") === "1") {
+        sessionStorage.removeItem("bolao_ir_cadastro");
+        setScreen("cadastro");
+      }
+    } catch (e) { /* ignora */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!visAviso) return;
+    const t = setTimeout(() => setVisAviso(0), 3500);
+    return () => clearTimeout(t);
+  }, [visAviso]);
+
   function handleLogout() {
+    if (MODO_VISITANTE) { handleSairVisitante(false); return; }
     setCurrentUser(null);
     setToken(null);
     setLoginContato(""); setLoginSenha(""); setLoginMsg("");
@@ -3311,7 +3496,7 @@ export default function PalpitaoApp() {
   const compAtiva = competicoes.find((c) => c.id === compAtivaId) || null;
   const compNome = compAtiva ? compAtiva.nome : "";
   const statusMembro = (uid) => (compAtiva && compAtiva.membros ? compAtiva.membros[uid] : undefined);
-  const usersComp = users.filter((u) => statusMembro(u.id) === "aprovado"); // participantes da competição atual
+  const usersComp = users.filter((u) => u.id !== "visitante" && statusMembro(u.id) === "aprovado"); // participantes da competição atual
   const renderLogoComp = (c, size = 24) => (c && c.logo
     ? <img src={c.logo} alt="" style={{ width: size, height: size, objectFit: "contain", flex: "none" }} />
     : null);
@@ -3358,7 +3543,7 @@ export default function PalpitaoApp() {
   const rotuloJogoCurto = (j) => (j ? (faseDe(j) || `R${String(j.rodada).padStart(2, "0")}`) : "");
   const rotuloRodadaNum = (n) => rotuloJogo(jogos.find((j) => j.rodada === n) || { rodada: n });
   const usersPendentes = users.filter((u) => statusMembro(u.id) === "pendente");
-  const usersForaDaComp = users.filter((u) => !statusMembro(u.id));
+  const usersForaDaComp = users.filter((u) => !u.excluido && !statusMembro(u.id));
   const vagas = users.length;
   const contadorTxt = String(vagas).padStart(3, "0");
 
@@ -3376,6 +3561,14 @@ export default function PalpitaoApp() {
           background: radial-gradient(ellipse at top, #5c1414 0%, #1f0606 75%);
           padding: 14px; box-sizing: border-box;
         }
+        .btn-visitante { width: 100%; margin-top: 10px; padding: 11px 12px; border-radius: 14px; border: 2px dashed #f5c518; background: rgba(245,197,24,0.08); color: #f5c518; font-weight: 800; font-size: 13px; letter-spacing: .5px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+        .btn-visitante span { font-weight: 500; font-size: 11px; opacity: .85; letter-spacing: 0; }
+        .faixa-visitante { flex: none; z-index: 9999; background: #f5c518; color: #170505; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+        .faixa-visitante .fv-linha { display: flex; gap: 8px; }
+        .faixa-visitante button { flex: 1; border: 0; border-radius: 10px; padding: 8px 6px; font-weight: 800; font-size: 12px; cursor: pointer; }
+        .faixa-visitante .fv-cad { background: #170505; color: #f5c518; }
+        .faixa-visitante .fv-sair { background: rgba(0,0,0,.12); color: #170505; }
+        .faixa-visitante .fv-aviso { background: #170505; color: #fff; border-radius: 8px; padding: 6px 8px; font-weight: 600; }
         .phone-frame {
           width: 100%; max-width: 380px; height: 100%; max-height: 800px; min-height: 480px;
           background: var(--pitch-dark);
@@ -4044,6 +4237,16 @@ export default function PalpitaoApp() {
       `}</style>
 
       <div className="phone-frame">
+        {ehVisitante && screen !== "login" && (
+          <div className="faixa-visitante">
+            <div>👀 MODO VISITANTE — dados de exemplo, só para olhar</div>
+            {visAviso ? <div className="fv-aviso">Isso só funciona para quem tem cadastro. Cadastre-se para participar! 🐉</div> : null}
+            <div className="fv-linha">
+              <button className="fv-cad" onClick={() => handleSairVisitante(true)}>QUERO ME CADASTRAR</button>
+              <button className="fv-sair" onClick={() => handleSairVisitante(false)}>SAIR</button>
+            </div>
+          </div>
+        )}
         <div className="field-lines" />
 
         {screen !== "splash" && (
@@ -4103,6 +4306,10 @@ export default function PalpitaoApp() {
             </div>
             <button className="link-btn" onClick={() => { limparCadastro(); setScreen("cadastro"); }}>
               Ainda não tem cadastro? Cadastre-se aqui
+            </button>
+            <button className="btn-visitante" type="button" onClick={handleEntrarVisitante} disabled={loadingLogin}>
+              <Eye size={15} /> CONHECER O APP SEM CADASTRO
+              <span>Entrar como visitante — só para olhar</span>
             </button>
           </div>
         )}
@@ -4430,7 +4637,7 @@ export default function PalpitaoApp() {
               <div className="foto-row">
                 <div className="foto-circle">{foto ? <img src={foto} alt="Prévia" /> : <Icone3D tipo="camera" size={54} />}</div>
                 <button type="button" className="foto-btn" onClick={() => fileInputRef.current && fileInputRef.current.click()}>
-                  <Camera size={14} /> {foto ? "Trocar foto" : "Tirar foto (opcional)"}
+                  <Camera size={14} /> {foto ? "Trocar foto" : "Tirar foto (obrigatória)"}
                 </button>
                 <input ref={fileInputRef} type="file" accept="image/*" capture="user" onChange={handleFoto} style={{ display: "none" }} />
               </div>
@@ -4439,7 +4646,7 @@ export default function PalpitaoApp() {
                 <div className="input-wrap"><UserIcon size={16} /><input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Seu nome" /></div>
               </div>
               <div className="field">
-                <label><Phone size={12} /> Celular (opcional)</label>
+                <label><Phone size={12} /> Celular (obrigatório)</label>
                 <div className="input-wrap"><Phone size={16} /><input value={celular} onChange={(e) => setCelular(formatarCelular(e.target.value))} placeholder="(00) 00000-0000" /></div>
               </div>
               <div className="field">
@@ -4653,11 +4860,24 @@ export default function PalpitaoApp() {
                       Tem certeza? Isso apaga <strong>todos</strong> os participantes (inclusive você), todas as competições
                       com seus jogos e palpites. Não tem como desfazer.
                     </p>
+                    {competicoes.some((c) => c.finalizada) && (
+                      <>
+                        <p>
+                          <strong>ATENÇÃO:</strong> estas competições encerradas serão apagadas junto, com a classificação final:{" "}
+                          <strong>{competicoes.filter((c) => c.finalizada).map((c) => c.nome).join(", ")}</strong>.
+                          Antes, gere o <strong>PDF do Bolão</strong> de cada uma e faça o <strong>Exportar</strong> (backup).
+                        </p>
+                        <div className="field">
+                          <label>Para confirmar, digite ZERAR</label>
+                          <div className="input-wrap"><input value={resetTexto} onChange={(e) => setResetTexto(e.target.value)} placeholder="ZERAR" /></div>
+                        </div>
+                      </>
+                    )}
                     <div className="confirmar-reset-botoes">
-                      <button className="btn-reset-confirmar" onClick={handleResetGeral} disabled={loadingReset}>
+                      <button className="btn-reset-confirmar" onClick={handleResetGeral} disabled={loadingReset || (competicoes.some((c) => c.finalizada) && resetTexto.trim().toUpperCase() !== "ZERAR")}>
                         {loadingReset ? <><Loader2 size={14} className="spin" /> Zerando…</> : "Sim, zerar tudo"}
                       </button>
-                      <button className="btn-reset-cancelar" onClick={() => setConfirmarReset(false)}>Cancelar</button>
+                      <button className="btn-reset-cancelar" onClick={() => { setConfirmarReset(false); setResetTexto(""); }}>Cancelar</button>
                     </div>
                   </div>
                 )}
@@ -6031,6 +6251,38 @@ export default function PalpitaoApp() {
             <button className="btn-primary" type="button" onClick={handleSalvarPerfil} disabled={loadingPerfil}>
               {loadingPerfil ? <><Loader2 size={16} className="spin" /> SALVANDO…</> : <><Save size={16} /> SALVAR ALTERAÇÕES</>}
             </button>
+
+            {!ehDono && !ehVisitante && (
+              <div className="zona-perigo">
+                <div className="section-label">Excluir meu cadastro</div>
+                {!confirmarExcluirCad ? (
+                  <button className="btn-reset" onClick={() => setConfirmarExcluirCad(true)}>
+                    <Trash2 size={15} /> Excluir meu cadastro
+                  </button>
+                ) : (
+                  <div className="confirmar-reset-box">
+                    <p>
+                      Tem certeza? Seu <strong>acesso (login e senha), celular, e-mail e foto serão apagados</strong> e você
+                      sai das competições que ainda estão abertas, com seus palpites apagados.
+                    </p>
+                    <p>
+                      Nas competições <strong>já encerradas</strong>, seu <strong>nome e sua pontuação continuam</strong> na
+                      classificação final. Não tem como desfazer.
+                    </p>
+                    <div className="field">
+                      <label>Para confirmar, digite EXCLUIR</label>
+                      <div className="input-wrap"><input value={excluirCadTexto} onChange={(e) => setExcluirCadTexto(e.target.value)} placeholder="EXCLUIR" /></div>
+                    </div>
+                    <div className="confirmar-reset-botoes">
+                      <button className="btn-reset-confirmar" onClick={handleExcluirCadastro} disabled={excluindoCad || excluirCadTexto.trim().toUpperCase() !== "EXCLUIR"}>
+                        {excluindoCad ? <><Loader2 size={14} className="spin" /> Excluindo…</> : "Sim, excluir meu cadastro"}
+                      </button>
+                      <button className="btn-reset-cancelar" onClick={() => { setConfirmarExcluirCad(false); setExcluirCadTexto(""); }}>Cancelar</button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         )}
 
