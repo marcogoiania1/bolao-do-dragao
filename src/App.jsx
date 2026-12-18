@@ -46,7 +46,7 @@ async function storageSet(k, v) {
 }
 
 
-const MAX_PARTICIPANTES = 100;
+const MAX_PARTICIPANTES = 50;
 // Competição "original" (Série B 2026): continua usando as chaves antigas do banco, então nenhum dado precisa ser movido.
 const COMP_LEGADA_ID = "serie-b-2026";
 const COMP_LEGADA_NOME = "SERIE B 2026";
@@ -727,7 +727,7 @@ export default function PalpitaoApp() {
       registrarLog("POST", "/cadastro", 400, body);
       return { status: 400, body };
     }
-    // O limite de 100 participantes vale POR COMPETIÇÃO (veja apiSolicitarEntrada e apiAprovarParticipante).
+    // O limite de 50 participantes vale POR COMPETIÇÃO (veja apiSolicitarEntrada e apiAprovarParticipante).
     // A conta (cadastro) em si não tem limite: quando uma competição termina, o grupo recomeça do zero na seguinte.
     const jaExiste = bancoRef.current.some(
       (p) => !p.excluido && p.nome.trim().toLowerCase() === nome.trim().toLowerCase()
@@ -4935,7 +4935,7 @@ export default function PalpitaoApp() {
             {excluirErro && <div className="msg-error"><AlertCircle size={15} />{excluirErro}</div>}
 
             <div className="section-label">
-              Participantes ({usersComp.length}/100) {loadingLista && <Loader2 size={12} className="spin" />}
+              Participantes ({usersComp.length}/50) {loadingLista && <Loader2 size={12} className="spin" />}
             </div>
             <div className="list">
               {[...usersComp].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")).map((u) =>
