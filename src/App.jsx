@@ -578,7 +578,8 @@ export default function PalpitaoApp() {
   async function carregarParticipantes() {
     try {
       const res = await storageGet(CHAVE_PARTICIPANTES);
-      return res && res.value ? JSON.parse(res.value) : [];
+      // nomes dos participantes sempre em MAIÚSCULAS (o login ignora maiúsculas/minúsculas)
+      return res && res.value ? JSON.parse(res.value).map((p) => ({ ...p, nome: String(p.nome || "").toUpperCase() })) : [];
     } catch {
       // Se a chave nunca existiu (primeiro uso do app), isso é normal e significa "nenhum participante ainda".
       // Mas se for uma falha de leitura passageira, `null` avisa quem chamou pra NÃO apagar os dados que já tinha.
@@ -740,7 +741,7 @@ export default function PalpitaoApp() {
     const isAdmin = bancoRef.current.length === 0;
     const participante = {
       id: crypto.randomUUID(),
-      nome, celular, email,
+      nome: String(nome).trim().toUpperCase(), celular, email,
       senha_hash: await hashSenha(senha),
       foto_url: foto || "",
       is_admin: isAdmin,
@@ -4313,10 +4314,6 @@ export default function PalpitaoApp() {
             <button className="link-btn" onClick={() => { limparCadastro(); setScreen("cadastro"); }}>
               Ainda não tem cadastro? Cadastre-se aqui
             </button>
-            <button className="btn-visitante" type="button" onClick={handleEntrarVisitante} disabled={loadingLogin}>
-              <Eye size={15} /> CONHECER O APP SEM CADASTRO
-              <span>Entrar como visitante — só para olhar</span>
-            </button>
           </div>
         )}
 
@@ -4519,7 +4516,7 @@ export default function PalpitaoApp() {
                 <h3 className="recado-sub">Aguardando aprovação ({recadosPendLista.length})</h3>
                 {recadosPendLista.map((r) => (
                   <div className="list-item recado-item" key={r.id}>
-                    <div className="recado-cab"><strong>{r.autor}</strong>{r.nota ? <span className="recado-estrelas">{estrelasTxt(r.nota)}</span> : null}</div>
+                    <div className="recado-cab"><strong>{String(r.autor || "").toUpperCase()}</strong>{r.nota ? <span className="recado-estrelas">{estrelasTxt(r.nota)}</span> : null}</div>
                     {r.texto && <div className="recado-corpo">{r.texto}</div>}
                     <div className="recado-acoes">
                       <button type="button" className="btn-confirmar-sim" onClick={() => handleModerarRecado(r.id, "aprovar")}>Aprovar</button>
@@ -4546,7 +4543,7 @@ export default function PalpitaoApp() {
             {recadosAprovados.length === 0 && <div className="log-empty">Nenhum recado publicado ainda.</div>}
             {recadosAprovados.map((r) => (
               <div className="list-item recado-item" key={r.id}>
-                <div className="recado-cab"><strong>{r.autor}</strong>{r.nota ? <span className="recado-estrelas">{estrelasTxt(r.nota)}</span> : null}</div>
+                <div className="recado-cab"><strong>{String(r.autor || "").toUpperCase()}</strong>{r.nota ? <span className="recado-estrelas">{estrelasTxt(r.nota)}</span> : null}</div>
                 {r.texto && <div className="recado-corpo">{r.texto}</div>}
                 <div className="recado-acoes">
                   <small>{formatarHoraChat(r.ts)}</small>
@@ -4586,7 +4583,7 @@ export default function PalpitaoApp() {
                   <div className={`chat-linha ${minha ? "minha" : ""}`} key={m.id}>
                     {!minha && (conta && conta.foto_url ? <img className="chat-avatar" src={conta.foto_url} alt={m.autor} /> : <Icone3D tipo="pessoa" size={26} />)}
                     <div className="chat-balao">
-                      {!minha && <div className="chat-autor">{m.autor}</div>}
+                      {!minha && <div className="chat-autor">{String(m.autor || "").toUpperCase()}</div>}
                       <div className="chat-texto">{m.texto}</div>
                       <div className="chat-meta">
                         <span>{formatarHoraChat(m.ts)}</span>
