@@ -522,6 +522,7 @@ export default function PalpitaoApp() {
   const [pbBusca, setPbBusca] = useState("");
   const [pbOcupadoId, setPbOcupadoId] = useState(null);
   const [pbMsg, setPbMsg] = useState("");
+  const [pbExcluirId, setPbExcluirId] = useState(null);
   const [compPerguntaId, setCompPerguntaId] = useState(null);
   const [compRenomearLink, setCompRenomearLink] = useState("");
   const [recados, setRecados] = useState([]);
@@ -1579,8 +1580,10 @@ export default function PalpitaoApp() {
     }));
     const ativa = competicoesRef.current.find((c) => c.id === compAtivaRef.current);
     if (ativa && !ativa.finalizada) palpitesRef.current = palpitesRef.current.filter((x) => x.participanteId !== alvoId);
-    // 3) arquiva o cadastro: some o acesso e os dados pessoais, fica só o nome
-    lista[idx] = { ...lista[idx], excluido: true, excluido_em: new Date().toISOString(), senha_hash: "", celular: "", email: "", foto_url: "", is_admin: false };
+    // 3) arquiva o cadastro: some o acesso e os dados pessoais (senha, celular, e-mail).
+    //    Nome e foto continuam se a pessoa está em competição ENCERRADA — a classificação final não pode mudar.
+    const emEncerrada = comps.some((c) => c.finalizada && c.membros && c.membros[alvoId]);
+    lista[idx] = { ...lista[idx], excluido: true, excluido_em: new Date().toISOString(), excluido_por: payload.id, senha_hash: "", celular: "", email: "", foto_url: emEncerrada ? (lista[idx].foto_url || "") : "", is_admin: false };
     bancoRef.current = lista;
     await salvarParticipantes(lista);
     setUsers([...lista]);
@@ -2489,6 +2492,14 @@ export default function PalpitaoApp() {
     try {
       const res = await apiAprovarCadastro(token, u.id);
       setPbMsg(res.status === 200 ? `Cadastro de ${u.nome} aprovado! Ele(a) já pode entrar no app.` : res.body.erro);
+    } finally { setPbOcupadoId(null); }
+  }
+  async function handleExcluirDoBolao(u) {
+    setPbMsg(""); setPbOcupadoId(u.id);
+    try {
+      const res = await apiExcluirCadastro(token, u.id);
+      if (res.status === 200) { setPbMsg(`${u.nome} foi excluído(a) do Bolão. Nas competições encerradas o nome continua na classificação.`); setPbExcluirId(null); }
+      else setPbMsg(res.body.erro);
     } finally { setPbOcupadoId(null); }
   }
   async function handleRecusarCadastro(u) {
@@ -5421,6 +5432,22 @@ export default function PalpitaoApp() {
                       const comps = competicoes.filter((c) => c.membros && c.membros[u.id] === "aprovado").map((c) => c.nome);
                       const papel = u.id === donoId ? "Administrador" : u.is_admin ? "Comissão" : "Jogador";
                       return (
+                        pbExcluirId === u.id ? (
+                          <div className="list-item confirmar-exclusao pb-item" key={u.id} style={{ flexWrap: "wrap" }}>
+                            <span className="n">
+                              Excluir <strong>{u.nome}</strong> do Bolão?
+                              <small className="pb-sub">
+                                {competicoes.some((c) => !c.finalizada && c.membros && c.membros[u.id]) ? "Sai das competições abertas (" + competicoes.filter((c) => !c.finalizada && c.membros && c.membros[u.id]).map((c) => c.nome).join(", ") + ") e os palpites dela(e) nelas são apagados. " : ""}
+                                {competicoes.some((c) => c.finalizada && c.membros && c.membros[u.id]) ? "Nas competições ENCERRADAS (" + competicoes.filter((c) => c.finalizada && c.membros && c.membros[u.id]).map((c) => c.nome).join(", ") + ") o nome e os pontos continuam intactos. " : ""}
+                                O acesso (senha, celular, e-mail) é apagado.
+                              </small>
+                            </span>
+                            <button className="btn-confirmar-sim" onClick={() => handleExcluirDoBolao(u)} disabled={pbOcupadoId === u.id}>
+                              {pbOcupadoId === u.id ? <Loader2 size={12} className="spin" /> : "Sim, excluir"}
+                            </button>
+                            <button className="btn-confirmar-nao" onClick={() => setPbExcluirId(null)}>Não</button>
+                          </div>
+                        ) : (
                         <div className="list-item pb-item" key={u.id} style={u.excluido ? { opacity: 0.6 } : undefined}>
                           {u.foto_url ? <img src={u.foto_url} alt={u.nome} /> : <div className="avatar-mini-vazio avatar-3d"><Icone3D tipo="pessoa" size={34} /></div>}
                           <span className="n">
@@ -5430,7 +5457,11 @@ export default function PalpitaoApp() {
                             <small className="pb-sub">{comps.length ? "Competições: " + comps.join(", ") : "Nenhuma competição no momento"}</small>
                             {u.criado_em && <small className="pb-sub">Cadastro em {new Date(u.criado_em).toLocaleDateString("pt-BR")}</small>}
                           </span>
+                          {ehDono && u.id !== donoId && !u.excluido && (
+                            <button className="jogo-del" title="Excluir participante" onClick={() => { setPbMsg(""); setPbExcluirId(u.id); }}><Trash2 size={14} /></button>
+                          )}
                         </div>
+                        )
                       );
                     })}
                   </div>
