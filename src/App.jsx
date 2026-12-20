@@ -6477,7 +6477,6 @@ export default function PalpitaoApp() {
               </button>
               <input ref={fileInputEditRef} type="file" accept="image/*" onChange={handleFotoEdit} style={{ display: "none" }} />
             </div>
-              <SeletorIcones onEscolher={setFotoEdit} />
 
             <div className="field">
               <label><UserIcon size={12} /> Nome do jogador (login — não pode ser alterado)</label>
