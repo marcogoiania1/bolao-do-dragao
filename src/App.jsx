@@ -3843,6 +3843,7 @@ export default function PalpitaoApp() {
           border: 1px solid rgba(242,194,48,0.45); border-radius: 10px; padding: 2px 7px; white-space: nowrap; }
         .tela-login { justify-content: flex-start; }
         .login-logo-wrap { display: flex; justify-content: center; margin: 0 0 6px; }
+        .tela-login .login-logo { width: 74%; max-width: 290px; border-radius: 20px; box-shadow: 0 0 28px rgba(245,197,24,0.28), 0 8px 22px rgba(0,0,0,0.5); }
         .login-logo { width: 46%; max-width: 170px; aspect-ratio: 1 / 1; object-fit: contain; border-radius: 14px; }
         .login-titulo { text-align: center; margin: 4px 0 12px; }
         .tela-login .field { margin-bottom: 10px; }
@@ -4289,7 +4290,7 @@ export default function PalpitaoApp() {
         )}
         <div className="field-lines" />
 
-        {screen !== "splash" && (
+        {screen !== "splash" && screen !== "login" && (
           <div className="topbar">
             <p className="brand-mini">BOLÃO DO DRAGÃO</p>
             <p className="brand-versao">VERSÃO ON LINE</p>
