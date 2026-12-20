@@ -523,6 +523,7 @@ export default function PalpitaoApp() {
   const [pbOcupadoId, setPbOcupadoId] = useState(null);
   const [pbMsg, setPbMsg] = useState("");
   const [pbExcluirId, setPbExcluirId] = useState(null);
+  const [pbAba, setPbAba] = useState("ativos");
   const [compPerguntaId, setCompPerguntaId] = useState(null);
   const [compRenomearLink, setCompRenomearLink] = useState("");
   const [recados, setRecados] = useState([]);
@@ -5327,7 +5328,7 @@ export default function PalpitaoApp() {
               </button>
             )}
             {currentUser.is_admin && (
-              <button className="btn-resenha" onClick={() => { setPbMsg(""); setPbBusca(""); setScreen("participantesBolao"); }}>
+              <button className="btn-resenha" onClick={() => { setPbMsg(""); setPbBusca(""); setPbAba("ativos"); setScreen("participantesBolao"); }}>
                 <Icone3D tipo="pessoa" size={52} />
                 <span>PARTICIPANTES DO BOLÃO</span>
                 {users.filter((u) => u.aprovado === false && !u.excluido).length > 0 && <span className="badge-nova">{users.filter((u) => u.aprovado === false && !u.excluido).length}</span>}
@@ -5392,8 +5393,11 @@ export default function PalpitaoApp() {
           const donoId = idDoDono(users);
           const pendentes = users.filter((u) => u.aprovado === false && !u.excluido);
           const termo = pbBusca.trim().toUpperCase();
+          const nAtivos = users.filter((u) => u.aprovado !== false && !u.excluido).length;
+          const nExcluidos = users.filter((u) => u.excluido).length;
+          const aba = pbAba === "excluidos" && ehDono ? "excluidos" : "ativos";
           const todos = users
-            .filter((u) => u.aprovado !== false)
+            .filter((u) => u.aprovado !== false && (aba === "excluidos" ? !!u.excluido : !u.excluido))
             .filter((u) => !termo || String(u.nome).toUpperCase().includes(termo))
             .slice().sort((x, y) => String(x.nome).localeCompare(String(y.nome), "pt-BR"));
           return (
@@ -5407,6 +5411,16 @@ export default function PalpitaoApp() {
                   <p className="pontuacao-legenda">Todas as pessoas com cadastro aprovado em algum momento, de qualquer competição.</p>
                   {pbMsg && <div className="msg-sucesso"><Check size={15} />{pbMsg}</div>}
 
+                  <div className="tipo-jogo-seletor">
+                    <button type="button" className={aba === "ativos" ? "ativo" : ""} onClick={() => setPbAba("ativos")}>
+                      Ativos ({nAtivos})
+                    </button>
+                    <button type="button" className={aba === "excluidos" ? "ativo" : ""} onClick={() => { if (ehDono) setPbAba("excluidos"); else setPbMsg("A lista de excluídos só pode ser aberta pelo Administrador."); }}>
+                      {ehDono ? "" : "🔒 "}Excluídos ({nExcluidos})
+                    </button>
+                  </div>
+
+                  {aba === "ativos" && (<>
                   <div className="section-label">Cadastros aguardando aprovação ({pendentes.length})</div>
                   <div className="list">
                     {pendentes.length === 0 && <div className="log-empty">Nenhum cadastro novo aguardando.</div>}
@@ -5422,14 +5436,16 @@ export default function PalpitaoApp() {
                     ))}
                   </div>
 
-                  <div className="section-label">Todos os participantes ({users.filter((u) => u.aprovado !== false).length})</div>
+                  </>)}
+                  <div className="section-label">{aba === "excluidos" ? `Participantes excluídos (${nExcluidos})` : `Participantes ativos (${nAtivos})`}</div>
+                  {aba === "excluidos" && <p className="pontuacao-legenda" style={{ marginTop: 0 }}>Pessoas que saíram do Bolão. O nome continua nas competições encerradas, que não são alteradas.</p>}
                   <div className="input-wrap" style={{ marginBottom: 10 }}>
                     <input value={pbBusca} onChange={(e) => setPbBusca(e.target.value)} placeholder="Buscar pelo nome…" />
                   </div>
                   <div className="list">
-                    {todos.length === 0 && <div className="log-empty">Nenhum participante encontrado.</div>}
+                    {todos.length === 0 && <div className="log-empty">{aba === "excluidos" ? "Nenhum participante excluído." : "Nenhum participante encontrado."}</div>}
                     {todos.map((u) => {
-                      const comps = competicoes.filter((c) => c.membros && c.membros[u.id] === "aprovado").map((c) => c.nome);
+                      const comps = competicoes.filter((c) => c.membros && c.membros[u.id] === "aprovado").map((c) => c.nome + (c.finalizada ? " (encerrada)" : ""));
                       const papel = u.id === donoId ? "Administrador" : u.is_admin ? "Comissão" : "Jogador";
                       return (
                         pbExcluirId === u.id ? (
@@ -5453,7 +5469,7 @@ export default function PalpitaoApp() {
                           <span className="n">
                             {u.nome} <span className={`badge ${u.is_admin ? "badge-admin" : "badge-jogador"}`}>{papel}</span>
                             {u.excluido && <span className="tag-encerrado">CADASTRO EXCLUÍDO</span>}
-                            <small className="pb-sub">{u.excluido ? "Saiu do app" : (u.celular || "sem celular") + (u.email ? ` · ${u.email}` : "")}</small>
+                            <small className="pb-sub">{u.excluido ? (u.excluido_em ? "Excluído em " + new Date(u.excluido_em).toLocaleDateString("pt-BR") : "Saiu do app") : (u.celular || "sem celular") + (u.email ? ` · ${u.email}` : "")}</small>
                             <small className="pb-sub">{comps.length ? "Competições: " + comps.join(", ") : "Nenhuma competição no momento"}</small>
                             {u.criado_em && <small className="pb-sub">Cadastro em {new Date(u.criado_em).toLocaleDateString("pt-BR")}</small>}
                           </span>
