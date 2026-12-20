@@ -4678,7 +4678,6 @@ export default function PalpitaoApp() {
                 </button>
                 <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFoto} style={{ display: "none" }} />
               </div>
-              <SeletorIcones onEscolher={setFoto} />
               <div className="field">
                 <label><UserIcon size={12} /> Nome do jogador (login — não pode ser alterado) · máx. 15 letras</label>
                 <div className="input-wrap"><UserIcon size={16} /><input value={nome} maxLength={15} onChange={(e) => setNome(e.target.value.slice(0, 15))} placeholder="Seu nome (até 15 letras)" /></div>
