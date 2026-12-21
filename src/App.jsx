@@ -2430,7 +2430,7 @@ export default function PalpitaoApp() {
   async function handleEnviarMensagem(e) {
     e.preventDefault();
     const texto = chatTexto.trim();
-    if (!texto || chatEnviando || !compAtivaRef.current) return;
+    if (!texto || chatEnviando) return;
     setChatErro("");
     setChatEnviando(true);
     try {
@@ -3969,7 +3969,7 @@ export default function PalpitaoApp() {
         .chat-form { display: flex; gap: 8px; margin-top: 10px; }
         .chat-form input { flex: 1; min-width: 0; background: rgba(255,255,255,0.07); border: 1px solid rgba(247,245,239,0.25);
           color: var(--chalk); border-radius: 10px; padding: 11px 12px; font-size: 14px; }
-        .chat-enviar { background: #F2C230; color: #1a1a1a; border: none; border-radius: 10px; width: 46px; cursor: pointer;
+        .chat-enviar { background: #F2C230; color: #1a1a1a; border: none; border-radius: 10px; width: 84px; font-weight: 800; font-size: 13px; letter-spacing: .5px; cursor: pointer;
           display: flex; align-items: center; justify-content: center; }
         .chat-enviar:disabled { opacity: 0.5; cursor: default; }
         .badge-nova { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px;
@@ -4739,7 +4739,7 @@ export default function PalpitaoApp() {
               <input type="text" value={chatTexto} onChange={(e) => setChatTexto(e.target.value)} maxLength={CHAT_MAX_CARACTERES}
                 placeholder="Escreva sua mensagem…" autoComplete="off" />
               <button type="submit" className="chat-enviar" disabled={chatEnviando || !chatTexto.trim()}>
-                {chatEnviando ? <Loader2 size={16} className="spin" /> : <ArrowRight size={18} />}
+                {chatEnviando ? <Loader2 size={16} className="spin" /> : <>ENVIAR</>}
               </button>
             </form>
           </div>
