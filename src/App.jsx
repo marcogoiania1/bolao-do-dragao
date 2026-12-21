@@ -2382,7 +2382,7 @@ export default function PalpitaoApp() {
     }
   }
 
-  // ---------- RESENHA DO BOLÃO (bate-papo da competição) ----------
+  // ---------- RESENHA DO BOLÃO (bate-papo único do app, fica fora das competições) ----------
   async function carregarChat() {
     try {
       const res = await storageGet(CHAVE_CHAT);
@@ -4972,11 +4972,6 @@ export default function PalpitaoApp() {
                   <small>{compFinalizada ? (ehDono ? "Finalizada — reverter/reabrir" : "Finalizada") : "Encerrar e fixar a classificação"}</small>
                 </button>
               )}
-              <button className="menu-tile" onClick={abrirResenha}>
-                <span className="menu-tile-icon"><Icone3D tipo="resenha" img={resenhaEscudo} /></span>
-                <strong>Resenha do Bolão{chatNaoLidas > 0 && <span className="badge-nova">{chatNaoLidas > 99 ? "99+" : chatNaoLidas}</span>}</strong>
-                <small>Bate-papo de todos</small>
-              </button>
               {ehDono && (
                 <button className="menu-tile" onClick={() => setScreen("backup")}>
                   <span className="menu-tile-icon"><Icone3D tipo="backup" /></span>
