@@ -1986,7 +1986,7 @@ export default function PalpitaoApp() {
   // mantém "Aprovar Participantes" e o contador do menu em dia (Admin / Comissão)
   useEffect(() => {
     if (!currentUser || !currentUser.is_admin) return;
-    if (screen !== "aprovarParticipantes" && screen !== "menu" && screen !== "competicoesHome" && screen !== "participantesBolao" && screen !== "competicoesAbertas") return;
+    if (screen !== "aprovarParticipantes" && screen !== "menu" && screen !== "competicoesHome" && screen !== "participantesBolao") return;
     atualizarListasAprovacao();
     if (screen !== "aprovarParticipantes" && screen !== "participantesBolao") return;
     const t = setInterval(atualizarListasAprovacao, 15000);
@@ -2301,7 +2301,7 @@ export default function PalpitaoApp() {
       if (currentUser?.is_admin) {
         // o Admin entra em qualquer competição (e passa a constar como participante dela)
         await mutarCompeticoes((cs) => cs.map((c) => (
-          c.id === id && c.membros[currentUser.id] !== "aprovado" ? { ...c, membros: { ...c.membros, [currentUser.id]: "aprovado" } } : c
+          c.id === id && !c.finalizada && c.membros[currentUser.id] !== "aprovado" ? { ...c, membros: { ...c.membros, [currentUser.id]: "aprovado" } } : c
         )));
       }
       compAtivaRef.current = id;
@@ -2475,6 +2475,12 @@ export default function PalpitaoApp() {
     if (sit === "nao_aberta") { setCompErro(MSG_COMP_NAO_ABERTA); return; }
     if (st === "pendente") { setCompMsg(`Seu pedido para participar de ${c.nome} já foi enviado e está aguardando aprovação do Administrador.`); return; }
     setCompPerguntaId(c.id);
+  }
+
+  async function incluirParticipantes(c) {
+    await entrarNaCompeticao(c.id);
+    setAbaAprovar("adicionar");
+    setScreen("aprovarParticipantes");
   }
 
   async function handleSituacaoComp(c) {
@@ -5317,12 +5323,6 @@ export default function PalpitaoApp() {
               </button>
             )}
             {currentUser.is_admin && (
-              <button className="btn-resenha" onClick={() => { setCompErro(""); setCompMsg(""); setScreen("competicoesAbertas"); }}>
-                <Icone3D tipo="comps" size={52} />
-                <span>COMPETIÇÕES ABERTAS</span>
-              </button>
-            )}
-            {currentUser.is_admin && (
               <button className="btn-resenha" onClick={() => { setPbMsg(""); setPbBusca(""); setPbAba("ativos"); setScreen("participantesBolao"); }}>
                 <Icone3D tipo="pessoa" size={52} />
                 <span>PARTICIPANTES DO BOLÃO</span>
@@ -5342,45 +5342,6 @@ export default function PalpitaoApp() {
               {currentUser.is_admin && recadosPendentes > 0 && <span className="badge-nova">{recadosPendentes}</span>}
             </button>
             <button className="btn-logout" onClick={handleLogout}><LogOut size={15} /> Sair</button>
-          </div>
-        )}
-
-        {screen === "competicoesAbertas" && currentUser && (
-          <div className="screen">
-            <button className="btn-voltar" onClick={() => setScreen("competicoesHome")}><ArrowLeft size={16} /> VOLTAR</button>
-            <h2 className="title">Competições abertas</h2>
-            {!currentUser.is_admin ? (
-              <div className="msg-error"><AlertCircle size={15} />Só o Administrador ou a Comissão acessa essa tela.</div>
-            ) : (
-              <>
-                {[["aberta", "🟢 ABERTAS AGORA", "Aceitam pedidos de participação."], ["nao_aberta", "🟡 AINDA NÃO ABERTAS", "Participantes ainda não podem pedir entrada."], ["encerrada", "🔴 ENCERRADAS", "Somente consulta."]].map(([sit, titulo, sub]) => {
-                  const lista = competicoes.filter((c) => compSituacao(c) === sit);
-                  return (
-                    <div key={sit}>
-                      <div className="section-label">{titulo} ({lista.length})</div>
-                      <p className="pontuacao-legenda" style={{ marginTop: 0 }}>{sub}</p>
-                      <div className="comp-lista-botoes comp-lista-livre">
-                        {lista.length === 0 && <div className="log-empty">Nenhuma competição aqui.</div>}
-                        {lista.map((c) => {
-                          const qtd = Object.values(c.membros || {}).filter((v) => v === "aprovado").length;
-                          const pend = Object.values(c.membros || {}).filter((v) => v === "pendente").length;
-                          return (
-                            <button className="btn-resenha comp-btn" key={c.id} onClick={() => entrarNaCompeticao(c.id)}>
-                              {c.logo ? renderLogoComp(c, 38) : <Icone3D tipo="comps" size={38} />}
-                              <span className="comp-btn-nome">
-                                {c.nome}
-                                <small className="comp-sub">{qtd}/{MAX_PARTICIPANTES} participantes{pend > 0 ? ` · ${pend} aguardando` : ""}</small>
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })}
-                <p className="pontuacao-legenda">Para abrir ou fechar as participações de uma competição, use a tela COMPETIÇÕES (botão Abrir / Fechar).</p>
-              </>
-            )}
           </div>
         )}
 
@@ -5494,8 +5455,18 @@ export default function PalpitaoApp() {
                 {compMsg && <div className="msg-sucesso"><Check size={15} />{compMsg}</div>}
                 {compErro && <div className="msg-error"><AlertCircle size={15} />{compErro}</div>}
 
+                <p className="pontuacao-legenda" style={{ marginTop: 0 }}>
+                  🟢 {competicoes.filter((c) => compSituacao(c) === "aberta").length} aberta(s) · 🟡 {competicoes.filter((c) => compSituacao(c) === "nao_aberta").length} ainda não aberta(s) · 🔴 {competicoes.filter((c) => compSituacao(c) === "encerrada").length} encerrada(s)
+                </p>
+                {[["aberta", "🟢 ABERTAS AGORA", "Aceitam pedidos de participação e inclusão pelo Administrador/Comissão."], ["nao_aberta", "🟡 AINDA NÃO ABERTAS", "Participantes ainda não podem pedir entrada."], ["encerrada", "🔴 ENCERRADAS", "Somente consulta — a lista de participantes não pode ser alterada."]].map(([sit, tituloSit, subSit]) => {
+                const listaSit = competicoes.filter((c) => compSituacao(c) === sit);
+                return (
+                <div key={sit}>
+                <div className="section-label">{tituloSit} ({listaSit.length})</div>
+                <p className="pontuacao-legenda" style={{ marginTop: 0 }}>{subSit}</p>
                 <div className="comp-lista-botoes comp-lista-livre">
-                  {competicoes.map((c) => {
+                  {listaSit.length === 0 && <div className="log-empty">Nenhuma competição aqui.</div>}
+                  {listaSit.map((c) => {
                     const qtd = Object.values(c.membros || {}).filter((v) => v === "aprovado").length;
                     const pend = Object.values(c.membros || {}).filter((v) => v === "pendente").length;
                     if (compExcluirId === c.id) {
@@ -5515,10 +5486,15 @@ export default function PalpitaoApp() {
                           {compOcupadaId === c.id ? <Loader2 size={26} className="spin" /> : (c.logo ? renderLogoComp(c, 38) : <Icone3D tipo="comps" size={38} />)}
                           <span className="comp-btn-nome">
                             {c.nome}{c.finalizada && <span className="tag-encerrado">BOLÃO ENCERRADO</span>}{compSituacao(c) === "nao_aberta" && <span className="tag-encerrado">AINDA NÃO ABERTA</span>}
-                            <small className="comp-sub">{qtd} participante(s){pend > 0 ? ` · ${pend} aguardando` : ""}{c.link ? " · 🌐 link da classificação cadastrado" : " · sem link da classificação"}</small>
+                            <small className="comp-sub">{qtd}/{MAX_PARTICIPANTES} participante(s){pend > 0 ? ` · ${pend} aguardando` : ""}{c.link ? " · 🌐 link da classificação cadastrado" : " · sem link da classificação"}</small>
                           </span>
                         </button>
                         <div className="comp-acoes">
+                          {!c.finalizada && (
+                            <button type="button" className="btn-liberar-mini" onClick={() => incluirParticipantes(c)} disabled={compOcupadaId === c.id}>
+                              + Incluir
+                            </button>
+                          )}
                           {!c.finalizada && (
                             <button type="button" className="btn-liberar-mini" onClick={() => handleSituacaoComp(c)} disabled={compOcupadaId === c.id}>
                               {compSituacao(c) === "aberta" ? "Fechar" : "Abrir"}
@@ -5534,6 +5510,9 @@ export default function PalpitaoApp() {
                     );
                   })}
                 </div>
+                </div>
+                );
+                })}
                 {ehDono && (
                   <button className="btn-resenha comp-criar-btn" onClick={() => setCompCriarAberto((v) => !v)}>
                     <Icone3D tipo="comps" size={44} />
